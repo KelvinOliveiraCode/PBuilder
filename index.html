@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PBuilder, construtor de prompts estruturados</title>
+<meta name="description" content="Monte prompts de primeira linha a partir de blocos, com estruturas específicas por tipo de entrega, temas escuros, prévia em Markdown, templates e biblioteca de prompts salvos.">
+<meta name="author" content="Kelvin Rebelo de Oliveira">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='system-ui,sans-serif' font-size='30' font-weight='600' fill='%23fff' text-anchor='middle'%3EPB%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#000000;--bg-2:#0d0d0d;--bg-3:#1a1a1a;--fg:#ffffff;--muted:#787878;--accent:#ffffff;--accent-ink:#000000;
+  --line:rgba(255,255,255,0.08);--line-strong:rgba(255,255,255,0.18);
+  --font-display:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-0:0.75rem;--fs-1:0.8125rem;--fs-2:0.96875rem;--fs-3:1.0625rem;--fs-4:1.234rem;--fs-5:1.5rem;--fs-6:1.9375rem;
+  --s-1:4px;--s-2:8px;--s-3:16px;--s-4:24px;--s-5:32px;--s-6:48px;--s-7:64px;--s-8:96px;
+  --gutter:clamp(16px,4vw,56px);--r-1:2px;--r-2:8px;--t:180ms;--ease:cubic-bezier(0.22,1,0.36,1);--measure:900px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth;background:var(--bg);overflow-x:clip}
+body{min-height:100dvh;width:100%;overflow-x:clip;background:transparent;color:var(--fg);font-family:var(--font-display);font-weight:400;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;transition:background var(--t),color var(--t)}
+::selection{background:var(--fg);color:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:12px;z-index:100;background:var(--fg);color:var(--bg);font-size:var(--fs-1);padding:12px 16px;border-radius:var(--r-1)}
+.skip:focus{left:12px}
+.grao{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
+.nav-bar{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:2px;padding:6px;background:color-mix(in srgb,var(--bg-2) 72%,transparent);border:1px solid var(--line);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);max-width:calc(100vw - 20px)}
+.nav-bar .marca{font-size:15px;font-weight:600;padding:8px 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
+.nav-bar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
+.nav-btn{font-size:var(--fs-1);color:var(--muted);padding:8px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;transition:color var(--t),background var(--t);white-space:nowrap}
+.nav-btn:hover{color:var(--fg);background:var(--bg-3)}
+.nav-btn[aria-pressed="true"]{background:var(--bg-3);color:var(--fg)}
+main{position:relative;z-index:2;padding:96px var(--gutter) var(--s-8);max-width:1360px;margin:0 auto}
+.intro{max-width:var(--measure);margin-bottom:var(--s-6)}
+.intro h1{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:500;line-height:1.1;letter-spacing:-0.01em;margin-bottom:var(--s-3)}
+.intro p{font-size:var(--fs-4);color:var(--muted);max-width:62ch}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:var(--s-5);align-items:start}
+@media (max-width:1024px){.layout{grid-template-columns:1fr}}
+.col-form{display:flex;flex-direction:column;gap:var(--s-3);min-width:0}
+.bloco{background:var(--bg-2);border-radius:var(--r-2)}
+.bloco>summary{list-style:none;cursor:pointer;padding:var(--s-4);display:flex;align-items:center;justify-content:space-between;gap:var(--s-3);font-weight:500;font-size:var(--fs-3);min-height:44px}
+.bloco>summary::-webkit-details-marker{display:none}
+.bloco>summary .ind{color:var(--muted);font-weight:400;font-size:var(--fs-3);transition:transform var(--t) var(--ease)}
+.bloco[open]>summary .ind{transform:rotate(45deg)}
+.bloco .corpo{padding:0 var(--s-4) var(--s-4);display:flex;flex-direction:column;gap:var(--s-4)}
+.campo{display:flex;flex-direction:column;gap:var(--s-2)}
+.campo>label{font-size:var(--fs-1);color:var(--muted)}
+.hint{font-size:var(--fs-0);color:var(--muted)}
+textarea,input[type=text],input[type=url],select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:var(--r-1);padding:10px 12px;font-size:var(--fs-2);line-height:1.5}
+textarea{min-height:80px;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
+.linha{display:grid;grid-template-columns:1fr 1fr;gap:var(--s-3)}
+@media (max-width:560px){.linha{grid-template-columns:1fr}}
+.lista{display:flex;flex-direction:column;gap:var(--s-2)}
+.item{display:flex;gap:var(--s-2);align-items:flex-start}
+.item .cresce{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--s-2)}
+.rem{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);border-radius:var(--r-1)}
+.rem:hover{color:var(--fg);background:var(--bg-3)}
+.adicionar{align-self:flex-start;font-size:var(--fs-1);color:var(--fg);border:1px solid var(--line-strong);border-radius:var(--r-1);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center}
+.adicionar:hover{background:var(--bg-3)}
+.chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
+.chip{display:inline-flex;align-items:center;gap:var(--s-2);font-size:var(--fs-1);padding:8px 10px 8px 12px;border:1px solid var(--line);border-radius:999px;min-height:36px}
+.chip button{color:var(--muted);min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center}
+.chip button:hover{color:var(--fg)}
+.anexos{display:flex;flex-direction:column;gap:var(--s-3)}
+.anexo{border:1px solid var(--line);border-radius:var(--r-1);padding:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2)}
+.anexo .cab{display:flex;align-items:center;gap:var(--s-2);justify-content:space-between}
+.anexo .cab b{font-weight:500;font-size:var(--fs-1)}
+.anexo .meta{font-size:var(--fs-0);color:var(--muted)}
+.drop{border:1px dashed var(--line-strong);border-radius:var(--r-2);padding:var(--s-4);text-align:center;color:var(--muted);font-size:var(--fs-1);background:var(--bg)}
+.drop.ativo{border-color:var(--fg);color:var(--fg)}
+.toggle{display:flex;gap:var(--s-2);align-items:center;font-size:var(--fs-1);color:var(--muted)}
+.toggle input{width:auto}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,0.82);display:none;align-items:center;justify-content:center;color:var(--fg);font-size:var(--fs-4)}
+.overlay.ativo{display:flex}
+.col-prev{position:sticky;top:96px;min-width:0;display:flex;flex-direction:column;gap:var(--s-3)}
+@media (max-width:1024px){.col-prev{position:static}}
+.prev-cab{display:flex;align-items:center;gap:var(--s-2);flex-wrap:wrap}
+.prev-cab .sp{flex:1}
+.contador{font-size:var(--fs-1);color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font-size:var(--fs-0);padding:8px 12px;min-height:36px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--bg-3);color:var(--fg)}
+.btn{font-size:var(--fs-1);border-radius:var(--r-1);padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;border:1px solid var(--line-strong)}
+.btn:hover{background:var(--bg-3)}
+.btn-prim{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn-prim:hover{opacity:0.9}
+.prev-box{background:var(--bg-2);border-radius:var(--r-2);padding:var(--s-4);max-height:calc(100dvh - 230px);overflow:auto;font-size:var(--fs-1);line-height:1.65}
+.prev-box.rendered h1,.prev-box.rendered h2,.prev-box.rendered h3,.prev-box.rendered h4{line-height:1.25;margin:var(--s-3) 0 var(--s-2);font-weight:600}
+.prev-box.rendered h1{font-size:var(--fs-5)}.prev-box.rendered h2{font-size:var(--fs-4)}.prev-box.rendered h3{font-size:var(--fs-3)}.prev-box.rendered h4{font-size:var(--fs-2)}
+.prev-box.rendered p{margin:0 0 var(--s-3)}
+.prev-box.rendered ul,.prev-box.rendered ol{margin:0 0 var(--s-3) var(--s-4)}
+.prev-box.rendered li{margin:var(--s-1) 0}
+.prev-box.rendered code{background:var(--bg-3);padding:2px 6px;border-radius:var(--r-1);font-size:var(--fs-0)}
+.prev-box.rendered pre{background:var(--bg);padding:var(--s-3);border-radius:var(--r-1);overflow:auto;margin:0 0 var(--s-3)}
+.prev-box.rendered pre code{background:none;padding:0}
+.prev-box.rendered blockquote{border-left:2px solid var(--line-strong);padding-left:var(--s-3);color:var(--muted);margin:0 0 var(--s-3)}
+.prev-box.rendered a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+.prev-box.rendered .vazio{color:var(--muted)}
+.prev-box.raw{white-space:pre-wrap;word-break:break-word}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:var(--s-2);align-items:center;width:min(92vw,420px)}
+.toast{background:var(--fg);color:var(--bg);font-size:var(--fs-1);padding:12px 16px;border-radius:var(--r-1);box-shadow:0 8px 24px rgba(0,0,0,0.55);opacity:0;transform:translateY(8px);transition:opacity var(--t) var(--ease),transform var(--t) var(--ease)}
+.toast.show{opacity:1;transform:none}
+.modal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.72);display:none;align-items:flex-start;justify-content:center;padding:var(--s-5) var(--s-3);overflow:auto}
+.modal.ativo{display:flex}
+.sheet{width:min(760px,100%);background:var(--bg-2);border-radius:var(--r-2);padding:var(--s-5);display:flex;flex-direction:column;gap:var(--s-4)}
+.sheet h2{font-size:var(--fs-5);font-weight:500}
+.sheet .fechar{align-self:flex-end;font-size:var(--fs-1);color:var(--muted);min-height:44px;padding:8px 12px}
+.sheet .fechar:hover{color:var(--fg)}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s-3)}
+.theme{border:1px solid var(--line);border-radius:var(--r-2);padding:var(--s-3);display:flex;flex-direction:column;gap:var(--s-2);text-align:left;min-height:44px}
+.theme[aria-pressed="true"]{border-color:var(--fg)}
+.theme .sw{height:44px;border-radius:var(--r-1);display:flex;align-items:center;justify-content:center;font-size:var(--fs-0)}
+.tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--s-3)}
+.tpl{border:1px solid var(--line);border-radius:var(--r-2);padding:var(--s-4);display:flex;flex-direction:column;gap:var(--s-2);text-align:left;min-height:44px}
+.tpl:hover{background:var(--bg-3)}
+.tpl b{font-weight:500}.tpl span{font-size:var(--fs-1);color:var(--muted)}
+.draft{display:flex;gap:var(--s-3);align-items:center;padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
+.draft:last-child{border-bottom:0}
+.draft .info{flex:1;min-width:0}
+.draft .info b{font-weight:500;font-size:var(--fs-3)}
+.draft .info span{display:block;font-size:var(--fs-0);color:var(--muted)}
+.draft .acoes{display:flex;gap:var(--s-1)}
+.draft .acoes button{font-size:var(--fs-1);padding:8px 10px;min-height:44px;border-radius:var(--r-1);color:var(--muted)}
+.draft .acoes button:hover{color:var(--fg);background:var(--bg-3)}
+.rodape{max-width:var(--measure);margin-top:var(--s-7);font-size:var(--fs-1);color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#construtor" data-i18n="skip">Pular para o construtor</a>
+<div class="grao" aria-hidden="true"></div>
+
+<nav class="nav-bar" aria-label="Navegação principal" data-i18n-aria="navMain">
+  <a class="marca" href="#construtor">P<b>Builder</b></a>
+  <span class="sep" aria-hidden="true"></span>
+  <button class="nav-btn" id="btnThemes" type="button" data-i18n="themes">Temas</button>
+  <button class="nav-btn" id="btnLibrary" type="button" data-i18n="library">Biblioteca</button>
+  <button class="nav-btn" id="btnTemplates" type="button" data-i18n="templates">Templates</button>
+  <button class="nav-btn" id="langToggle" type="button" aria-pressed="false">EN</button>
+  <span class="sep" aria-hidden="true"></span>
+  <button class="nav-btn" id="btnSave" type="button" data-i18n="save">Salvar</button>
+</nav>
+
+<main id="construtor">
+  <header class="intro">
+    <h1 data-i18n="h1">Construtor de prompts estruturados</h1>
+    <p data-i18n="sub">Monte um prompt de primeira linha a partir de blocos. Cada tipo de entrega tem sua própria estrutura. A prévia em Markdown se atualiza a cada tecla. Anexe arquivos pelo caminho do PC e exporte o resultado.</p>
+  </header>
+
+  <div class="layout">
+    <div class="col-form" id="form">
+      <details class="bloco" open>
+        <summary><span data-i18n="secBase">Estrutura base</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo">
+            <label for="promptTitle" data-i18n="promptTitle">Nome do prompt</label>
+            <input type="text" id="promptTitle" data-field="title" data-i18n-ph="titlePh">
+          </div>
+          <div class="campo">
+            <label for="technique" data-i18n="technique">Técnica de prompt</label>
+            <select id="technique"></select>
+            <span class="hint" data-i18n="techHint">A técnica define a ordem e os rótulos das seções na prévia.</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="bloco" open>
+        <summary><span data-i18n="secTypeStruct">Estrutura da entrega</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo">
+            <label for="taskType" data-i18n="taskType">Tipo de entrega</label>
+            <select id="taskType" data-field="taskType"></select>
+          </div>
+          <div class="campo">
+            <label data-i18n="taskDetails">Detalhes específicos desta entrega</label>
+            <div class="lista" id="taskFields"></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secPre">Pré-prompt</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo">
+            <label for="prePrompt" data-i18n="prePrompt">Contexto de sistema e histórico</label>
+            <textarea id="prePrompt" data-field="prePrompt" data-i18n-ph="prePromptPh"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secObj">Objetivo e tarefa</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo"><label for="objective" data-i18n="objective">Objetivo</label><textarea id="objective" data-field="objective" data-i18n-ph="objectivePh"></textarea></div>
+          <div class="campo"><label for="task" data-i18n="task">Tarefa e critério de pronto</label><textarea id="task" data-field="task" data-i18n-ph="taskPh"></textarea></div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secRole">Papel e funções</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo"><label for="role" data-i18n="role">Papel do assistente</label><textarea id="role" data-field="role" data-i18n-ph="rolePh"></textarea></div>
+          <div class="campo"><label for="functions" data-i18n="functions">Funções e responsabilidades (uma por linha)</label><textarea id="functions" data-field="functions" data-i18n-ph="functionsPh"></textarea></div>
+          <div class="linha">
+            <div class="campo"><label for="style" data-i18n="style">Estilo</label><input type="text" id="style" data-field="style" data-i18n-ph="stylePh"></div>
+            <div class="campo"><label for="tone" data-i18n="tone">Tom</label><input type="text" id="tone" data-field="tone" data-i18n-ph="tonePh"></div>
+          </div>
+          <div class="campo"><label for="audience" data-i18n="audience">Público</label><input type="text" id="audience" data-field="audience" data-i18n-ph="audiencePh"></div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secModels">Modelos e providers</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo"><label for="models" data-i18n="models">Provedor e modelo (entrada livre)</label><textarea id="models" data-field="models" data-i18n-ph="modelsPh"></textarea></div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secTeam">Equipe de subagentes</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="lista" id="agentList"></div>
+          <button class="adicionar" id="addAgent" type="button" data-i18n="addAgent">Adicionar subagente</button>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secTask">Instruções da tarefa</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo"><label for="language" data-i18n="language">Linguagem</label><input type="text" id="language" data-field="language" data-i18n-ph="languagePh"></div>
+          <div class="linha">
+            <div class="campo"><label for="stack" data-i18n="stack">Stack</label><input type="text" id="stack" data-field="stack" data-i18n-ph="stackPh"></div>
+            <div class="campo"><label for="framework" data-i18n="framework">Framework</label><input type="text" id="framework" data-field="framework" data-i18n-ph="frameworkPh"></div>
+          </div>
+          <div class="campo"><label for="architecture" data-i18n="architecture">Arquitetura</label><input type="text" id="architecture" data-field="architecture" data-i18n-ph="architecturePh"></div>
+          <div class="campo"><label for="deliverables" data-i18n="deliverables">Arquivos e entregáveis esperados</label><textarea id="deliverables" data-field="deliverables" data-i18n-ph="deliverablesPh"></textarea></div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secLinks">Links e referências</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="lista" id="linkList"></div>
+          <button class="adicionar" id="addLink" type="button" data-i18n="addLink">Adicionar link</button>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secImages">Imagens, pastas e documentos</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="drop" id="drop"><span data-i18n="drop">Arraste arquivos aqui ou clique para escolher. O caminho absoluto precisa ser colado.</span> <button class="adicionar" id="pickFiles" type="button" data-i18n="pickFiles">Escolher arquivos</button></div>
+          <input type="file" id="fileInput" multiple hidden aria-label="Escolher arquivos">
+          <div class="anexos" id="anexoList"></div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secSkills">Skills</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="chips" id="skillList"></div>
+          <div class="campo">
+            <label for="skillFree" data-i18n="skillFree">Adicionar skill pelo nome</label>
+            <div class="item"><input type="text" id="skillFree" data-i18n-ph="skillFreePh"><button class="adicionar" id="addSkill" type="button" data-i18n="add">Adicionar</button></div>
+          </div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secOut">Restrições e formato de saída</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <div class="campo"><label for="constraints" data-i18n="constraints">Restrições e o que não fazer</label><textarea id="constraints" data-field="constraints" data-i18n-ph="constraintsPh"></textarea></div>
+          <div class="campo"><label for="outputFormat" data-i18n="outputFormat">Formato de saída</label><textarea id="outputFormat" data-field="outputFormat" data-i18n-ph="outputFormatPh"></textarea></div>
+          <div class="campo"><label for="examples" data-i18n="examples">Exemplos few-shot</label><textarea id="examples" data-field="examples" data-i18n-ph="examplesPh"></textarea></div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="col-prev" aria-label="Prévia do prompt" data-i18n-aria="prevAria">
+      <div class="prev-cab">
+        <div class="seg" role="group" aria-label="Modo da prévia">
+          <button id="viewRendered" type="button" aria-pressed="true" data-i18n="rendered">Renderizado</button>
+          <button id="viewRaw" type="button" aria-pressed="false" data-i18n="raw">Fonte</button>
+        </div>
+        <span class="sp"></span>
+        <span class="contador" id="contador">0 tokens</span>
+        <button class="btn" id="btnCopy" type="button" data-i18n="copy">Copiar</button>
+        <button class="btn btn-prim" id="btnDownload" type="button" data-i18n="download">Baixar .md</button>
+      </div>
+      <div class="prev-box rendered" id="preview"><span class="vazio" data-i18n="prevEmpty">A prévia aparece aqui. Preencha os blocos ao lado.</span></div>
+    </aside>
+  </div>
+
+  <p class="rodape" data-i18n="footer">Tudo roda no seu navegador. Nada é enviado. Os rascunhos ficam neste dispositivo.</p>
+</main>
+
+<div class="overlay" id="overlay" aria-hidden="true" data-i18n="dropOverlay"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<div class="modal" id="themeModal" role="dialog" aria-modal="true" aria-label="Temas" data-i18n-aria="themes">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="themeModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="themes">Temas</h2>
+    <div class="themes" id="themeGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="tplModal" role="dialog" aria-modal="true" aria-label="Templates" data-i18n-aria="templates">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="tplModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="templates">Templates</h2>
+    <div class="tpls" id="tplGrid"></div>
+  </div>
+</div>
+
+<div class="modal" id="libModal" role="dialog" aria-modal="true" aria-label="Biblioteca" data-i18n-aria="library">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="libModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="library">Biblioteca</h2>
+    <div class="lista" id="draftList"></div>
+    <div class="linha">
+      <button class="btn" id="btnExportJson" type="button" data-i18n="exportJson">Exportar JSON</button>
+      <button class="btn" id="btnImportJson" type="button" data-i18n="importJson">Importar JSON</button>
+      <input type="file" id="importFile" accept="application/json" hidden>
+    </div>
+    <button class="adicionar" id="btnClearAll" type="button" data-i18n="clearAll">Limpar tudo</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS_KEY="pbuilder.v2";
+  var uid=function(){return Math.random().toString(36).slice(2,9);};
+
+  var I18N={
+    pt:{
+      skip:"Pular para o construtor",navMain:"Navegação principal",themes:"Temas",library:"Biblioteca",templates:"Templates",save:"Salvar",close:"Fechar",
+      h1:"Construtor de prompts estruturados",sub:"Monte um prompt de primeira linha a partir de blocos. Cada tipo de entrega tem sua própria estrutura. A prévia em Markdown se atualiza a cada tecla. Anexe arquivos pelo caminho do PC e exporte o resultado.",
+      secBase:"Estrutura base",secTypeStruct:"Estrutura da entrega",promptTitle:"Nome do prompt",titlePh:"Ex.: Landing page do SaaS",technique:"Técnica de prompt",techHint:"A técnica define a ordem e os rótulos das seções na prévia.",
+      secPre:"Pré-prompt",prePrompt:"Contexto de sistema e histórico",prePromptPh:"O que o modelo precisa saber antes da tarefa.",
+      secObj:"Objetivo e tarefa",objective:"Objetivo",objectivePh:"O resultado esperado em uma frase.",task:"Tarefa e critério de pronto",taskPh:"O que fazer e como saber que terminou.",
+      secRole:"Papel e funções",role:"Papel do assistente",rolePh:"Persona e especialidade.",functions:"Funções e responsabilidades (uma por linha)",functionsPh:"Uma função por linha.",style:"Estilo",stylePh:"Ex.: técnico, direto",tone:"Tom",tonePh:"Ex.: neutro, didático",audience:"Público",audiencePh:"Para quem é a resposta.",
+      secModels:"Modelos e providers",models:"Provedor e modelo (entrada livre)",modelsPh:"Ex.: provider k1, modelo ernie-5.5. Um por linha.",
+      secTeam:"Equipe de subagentes",addAgent:"Adicionar subagente",agRole:"Papel",agModel:"Modelo",agProvider:"Provider",agTask:"Tarefa",agDeps:"Depende de",
+      secTask:"Instruções da tarefa",taskType:"Tipo de entrega",language:"Linguagem",languagePh:"Ex.: TypeScript",stack:"Stack",stackPh:"Ex.: Node, Postgres",framework:"Framework",frameworkPh:"Ex.: Next.js",architecture:"Arquitetura",architecturePh:"Ex.: camadas, hexagonal",deliverables:"Arquivos e entregáveis esperados",deliverablesPh:"Liste os arquivos esperados.",taskDetails:"Detalhes específicos desta entrega",
+      secLinks:"Links e referências",addLink:"Adicionar link",linkLabel:"Rótulo",linkUrl:"URL",
+      secImages:"Imagens, pastas e documentos",drop:"Arraste arquivos aqui ou clique para escolher. O caminho absoluto precisa ser colado.",pickFiles:"Escolher arquivos",dropOverlay:"Solte para anexar",anexoPath:"Caminho no PC",pathPh:"C:\\Users\\voce\\arquivo",anexoIncludeText:"Incluir conteúdo de texto",anexoIncludeB64:"Embutir imagem em base64",attachCount:"anexos",
+      secSkills:"Skills",skillFree:"Adicionar skill pelo nome",skillFreePh:"Nome da skill",add:"Adicionar",noSkills:"Nenhuma skill. Adicione pelo nome.",
+      secOut:"Restrições e formato de saída",constraints:"Restrições e o que não fazer",constraintsPh:"Limites e o que evitar.",outputFormat:"Formato de saída",outputFormatPh:"Ex.: Markdown com seções.",examples:"Exemplos few-shot",examplesPh:"Entrada e saída esperadas.",
+      prevAria:"Prévia do prompt",rendered:"Renderizado",raw:"Fonte",copy:"Copiar",download:"Baixar .md",prevEmpty:"A prévia aparece aqui. Preencha os blocos ao lado.",
+      footer:"Tudo roda no seu navegador. Nada é enviado. Os rascunhos ficam neste dispositivo.",tok:"tokens",copied:"Prompt copiado.",downloaded:"Arquivo baixado.",saved:"Rascunho salvo.",cleared:"Tudo limpo.",confirmClear:"Limpar tudo?",draftNew:"Novo rascunho",noDrafts:"Nenhum prompt salvo ainda.",load:"Abrir",dup:"Duplicar",del:"Excluir",exportJson:"Exportar JSON",importJson:"Importar JSON",clearAll:"Limpar tudo",exported:"JSON exportado.",imported:"JSON importado.",applyTpl:"Usar template",themeApplied:"Tema aplicado."
+    },
+    en:{
+      skip:"Skip to the builder",navMain:"Main navigation",themes:"Themes",library:"Library",templates:"Templates",save:"Save",close:"Close",
+      h1:"Structured prompt builder",sub:"Build a first-class prompt from blocks. Each deliverable type has its own structure. The Markdown preview updates on every keystroke. Attach files by their PC path and export the result.",
+      secBase:"Base structure",secTypeStruct:"Deliverable structure",promptTitle:"Prompt name",titlePh:"E.g. SaaS landing page",technique:"Prompt technique",techHint:"The technique sets the order and labels of the sections in the preview.",
+      secPre:"Pre-prompt",prePrompt:"System context and history",prePromptPh:"What the model needs to know before the task.",
+      secObj:"Objective and task",objective:"Objective",objectivePh:"The expected result in one sentence.",task:"Task and done criteria",taskPh:"What to do and how to know it is done.",
+      secRole:"Role and functions",role:"Assistant role",rolePh:"Persona and specialty.",functions:"Functions and responsibilities (one per line)",functionsPh:"One function per line.",style:"Style",stylePh:"E.g. technical, direct",tone:"Tone",tonePh:"E.g. neutral, didactic",audience:"Audience",audiencePh:"Who the answer is for.",
+      secModels:"Models and providers",models:"Provider and model (free text)",modelsPh:"E.g. provider k1, model ernie-5.5. One per line.",
+      secTeam:"Subagent team",addAgent:"Add subagent",agRole:"Role",agModel:"Model",agProvider:"Provider",agTask:"Task",agDeps:"Depends on",
+      secTask:"Task instructions",taskType:"Deliverable type",language:"Language",languagePh:"E.g. TypeScript",stack:"Stack",stackPh:"E.g. Node, Postgres",framework:"Framework",frameworkPh:"E.g. Next.js",architecture:"Architecture",architecturePh:"E.g. layered, hexagonal",deliverables:"Expected files and deliverables",deliverablesPh:"List the expected files.",taskDetails:"Details specific to this deliverable",
+      secLinks:"Links and references",addLink:"Add link",linkLabel:"Label",linkUrl:"URL",
+      secImages:"Images, folders and documents",drop:"Drag files here or click to choose. The absolute path must be pasted.",pickFiles:"Choose files",dropOverlay:"Drop to attach",anexoPath:"Path on PC",pathPh:"C:\\Users\\you\\file",anexoIncludeText:"Include text content",anexoIncludeB64:"Embed image as base64",attachCount:"attachments",
+      secSkills:"Skills",skillFree:"Add skill by name",skillFreePh:"Skill name",add:"Add",noSkills:"No skills. Add one by name.",
+      secOut:"Constraints and output format",constraints:"Constraints and what not to do",constraintsPh:"Limits and what to avoid.",outputFormat:"Output format",outputFormatPh:"E.g. Markdown with sections.",examples:"Few-shot examples",examplesPh:"Expected input and output.",
+      prevAria:"Prompt preview",rendered:"Rendered",raw:"Source",copy:"Copy",download:"Download .md",prevEmpty:"The preview shows up here. Fill in the blocks on the left.",
+      footer:"Everything runs in your browser. Nothing is sent. Drafts stay on this device.",tok:"tokens",copied:"Prompt copied.",downloaded:"File downloaded.",saved:"Draft saved.",cleared:"All cleared.",confirmClear:"Clear everything?",draftNew:"New draft",noDrafts:"No saved prompts yet.",load:"Open",dup:"Duplicate",del:"Delete",exportJson:"Export JSON",importJson:"Import JSON",clearAll:"Clear all",exported:"JSON exported.",imported:"JSON imported.",applyTpl:"Use template",themeApplied:"Theme applied."
+    }
+  };
+
+  var THEMES={
+    mono:{pt:"Monocromático",en:"Monochrome",bg:"#000000",bg2:"#0d0d0d",bg3:"#1a1a1a",fg:"#ffffff",muted:"#787878",accent:"#ffffff"},
+    grafite:{pt:"Grafite",en:"Graphite",bg:"#0a0c10",bg2:"#12151b",bg3:"#1b2029",fg:"#e8eaed",muted:"#8a909a",accent:"#9fb4ff"},
+    petroleo:{pt:"Petróleo",en:"Petrol",bg:"#06100f",bg2:"#0c1716",bg3:"#142220",fg:"#e6f0ee",muted:"#7f918e",accent:"#6fd0c4"},
+    vinho:{pt:"Vinho",en:"Wine",bg:"#120608",bg2:"#1a0b0e",bg3:"#241014",fg:"#f2e6e8",muted:"#9a8288",accent:"#e08a9a"},
+    floresta:{pt:"Floresta",en:"Forest",bg:"#071007",bg2:"#0d160d",bg3:"#142214",fg:"#e6efe6",muted:"#83917f",accent:"#8fce8f"},
+    indigo:{pt:"Índigo",en:"Indigo",bg:"#0a0a14",bg2:"#11111c",bg3:"#1a1a28",fg:"#e8e8f2",muted:"#8a8aa0",accent:"#a0a0ff"}
+  };
+
+  var TECHNIQUES={
+    costar:{pt:"CO-STAR",en:"CO-STAR",order:["prePrompt","objective","style","tone","audience","outputFormat"]},
+    crispe:{pt:"CRISPE",en:"CRISPE",order:["role","prePrompt","objective","style","outputFormat"]},
+    rtf:{pt:"RTF",en:"RTF",order:["role","task","outputFormat"]},
+    rise:{pt:"RISE",en:"RISE",order:["role","prePrompt","task","objective"]},
+    race:{pt:"RACE",en:"RACE",order:["role","task","prePrompt","objective"]},
+    risen:{pt:"RISEN",en:"RISEN",order:["role","task","objective","constraints"]},
+    cot:{pt:"Cadeia de raciocínio",en:"Chain of thought",order:["prePrompt","role","task","outputFormat"]},
+    fewshot:{pt:"Few-shot",en:"Few-shot",order:["role","task","examples","outputFormat"]},
+    tags:{pt:"Marcação por tags",en:"Tag markup",order:"*"},
+    free:{pt:"Livre",en:"Free",order:"*"}
+  };
+
+  var TASK_TYPES={
+    site:{pt:"Site",en:"Website",technique:"costar",fields:[
+      {key:"pages",pt:"Páginas e rotas",en:"Pages and routes",ph:"Liste páginas e rotas."},
+      {key:"design",pt:"Direção visual e componentes",en:"Visual direction and components",ph:"Paleta, tipografia, componentes."},
+      {key:"seo",pt:"SEO e metadados",en:"SEO and metadata",ph:"Títulos, descrições, OG."},
+      {key:"a11y",pt:"Acessibilidade",en:"Accessibility",ph:"WCAG, teclado, contraste."},
+      {key:"content",pt:"Conteúdo",en:"Content",ph:"Textos e estrutura."}]},
+    landing:{pt:"Landing page",en:"Landing page",technique:"costar",fields:[
+      {key:"sections",pt:"Seções",en:"Sections",ph:"Hero, prova, CTA, FAQ."},
+      {key:"hero",pt:"Hero e proposta",en:"Hero and value proposition",ph:"Headline e sub."},
+      {key:"cta",pt:"CTA e conversão",en:"CTA and conversion",ph:"Ação e atrito."},
+      {key:"proof",pt:"Prova social",en:"Social proof",ph:"Depoimentos e números reais."}]},
+    software:{pt:"Software",en:"Software",technique:"risen",fields:[
+      {key:"modules",pt:"Módulos e limites",en:"Modules and boundaries",ph:"Separação de responsabilidades."},
+      {key:"data",pt:"Modelo de dados",en:"Data model",ph:"Entidades e relações."},
+      {key:"api",pt:"API e contratos",en:"API and contracts",ph:"Endpoints e schemas."},
+      {key:"tests",pt:"Testes",en:"Tests",ph:"Unitários, integração, e2e."},
+      {key:"errors",pt:"Tratamento de erros",en:"Error handling",ph:"Falhas e recuperação."}]},
+    system:{pt:"Sistema",en:"System",technique:"risen",fields:[
+      {key:"components",pt:"Componentes",en:"Components",ph:"Serviços e limites."},
+      {key:"integrations",pt:"Integrações",en:"Integrations",ph:"Terceiros e protocolos."},
+      {key:"infra",pt:"Infraestrutura",en:"Infrastructure",ph:"Deploy, rede, escala."},
+      {key:"obs",pt:"Observabilidade",en:"Observability",ph:"Logs, métricas, alertas."},
+      {key:"sec",pt:"Segurança",en:"Security",ph:"Autenticação e dados."}]},
+    automation:{pt:"Automação",en:"Automation",technique:"rise",fields:[
+      {key:"trigger",pt:"Gatilho",en:"Trigger",ph:"O que dispara."},
+      {key:"steps",pt:"Passos",en:"Steps",ph:"Sequência de ações."},
+      {key:"io",pt:"Entradas e saídas",en:"Inputs and outputs",ph:"Dados."},
+      {key:"errors",pt:"Falhas e retentativas",en:"Failures and retries",ph:"Idempotência."},
+      {key:"schedule",pt:"Agendamento",en:"Schedule",ph:"Frequência."}]},
+    api:{pt:"API",en:"API",technique:"risen",fields:[
+      {key:"endpoints",pt:"Endpoints",en:"Endpoints",ph:"Rotas e métodos."},
+      {key:"auth",pt:"Autenticação",en:"Authentication",ph:"Chaves e escopos."},
+      {key:"versioning",pt:"Versionamento",en:"Versioning",ph:"Compatibilidade."},
+      {key:"errors",pt:"Erros e status",en:"Errors and status",ph:"Códigos e corpos."},
+      {key:"docs",pt:"Documentação",en:"Documentation",ph:"OpenAPI e exemplos."}]},
+    bot:{pt:"Bot",en:"Bot",technique:"rise",fields:[
+      {key:"platform",pt:"Plataforma",en:"Platform",ph:"Canal e limites."},
+      {key:"intents",pt:"Intenções",en:"Intents",ph:"Fluxos."},
+      {key:"fallback",pt:"Fallback",en:"Fallback",ph:"Quando não entende."},
+      {key:"handoff",pt:"Handoff humano",en:"Human handoff",ph:"Contexto."}]},
+    mobile:{pt:"App mobile",en:"Mobile app",technique:"risen",fields:[
+      {key:"screens",pt:"Telas",en:"Screens",ph:"Navegação."},
+      {key:"state",pt:"Estado",en:"State",ph:"Fluxo de dados."},
+      {key:"offline",pt:"Offline",en:"Offline",ph:"Cache e fila."},
+      {key:"store",pt:"Publicação",en:"Store release",ph:"Assinatura e lojas."}]},
+    data:{pt:"Pipeline de dados",en:"Data pipeline",technique:"risen",fields:[
+      {key:"sources",pt:"Fontes",en:"Sources",ph:"Origem dos dados."},
+      {key:"schema",pt:"Schema",en:"Schema",ph:"Tabelas e tipos."},
+      {key:"transforms",pt:"Transformações",en:"Transforms",ph:"Regras."},
+      {key:"quality",pt:"Qualidade",en:"Quality",ph:"Testes e alertas."}]},
+    dashboard:{pt:"Dashboard",en:"Dashboard",technique:"costar",fields:[
+      {key:"metrics",pt:"Métricas",en:"Metrics",ph:"Perguntas que responde."},
+      {key:"charts",pt:"Gráficos",en:"Charts",ph:"Tipo e eixo."},
+      {key:"filters",pt:"Filtros",en:"Filters",ph:"Dimensões."},
+      {key:"refresh",pt:"Atualização",en:"Refresh",ph:"Frequência."}]},
+    scraper:{pt:"Scraper",en:"Scraper",technique:"rise",fields:[
+      {key:"targets",pt:"Alvos",en:"Targets",ph:"Sites e páginas."},
+      {key:"selectors",pt:"Seletores",en:"Selectors",ph:"Como extrair."},
+      {key:"pagination",pt:"Paginação",en:"Pagination",ph:"Próxima página."},
+      {key:" antibot",pt:"Anti-bot e limites",en:"Anti-bot and limits",ph:"Respeito e ritmo."},
+      {key:"storage",pt:"Armazenamento",en:"Storage",ph:"Formato de saída."}]},
+    docs:{pt:"Documentação",en:"Documentation",technique:"free",fields:[
+      {key:"outline",pt:"Estrutura",en:"Outline",ph:"Seções."},
+      {key:"audience",pt:"Público",en:"Audience",ph:"Nível."},
+      {key:"examples",pt:"Exemplos",en:"Examples",ph:"Casos de uso."}]},
+    agent:{pt:"Agente de IA",en:"AI agent",technique:"risen",fields:[
+      {key:"goal",pt:"Objetivo",en:"Goal",ph:"O que resolve."},
+      {key:"tools",pt:"Ferramentas",en:"Tools",ph:"O que pode usar."},
+      {key:"loop",pt:"Loop",en:"Loop",ph:"Planejar, agir, revisar."},
+      {key:"guard",pt:"Guardrails",en:"Guardrails",ph:"Limites."},
+      {key:"eval",pt:"Avaliação",en:"Evaluation",ph:"Como medir."}]},
+    game:{pt:"Jogo",en:"Game",technique:"risen",fields:[
+      {key:"genre",pt:"Gênero",en:"Genre",ph:"Tipo de jogo."},
+      {key:"mechanics",pt:"Mecânicas",en:"Mechanics",ph:"Regras."},
+      {key:"loop",pt:"Loop de jogo",en:"Game loop",ph:"Ritmo."},
+      {key:"assets",pt:"Assets",en:"Assets",ph:"Arte e som."}]},
+    iot:{pt:"IoT e embarcado",en:"IoT and embedded",technique:"risen",fields:[
+      {key:"device",pt:"Dispositivo",en:"Device",ph:"Hardware."},
+      {key:"sensors",pt:"Sensores",en:"Sensors",ph:"Leituras."},
+      {key:"protocol",pt:"Protocolo",en:"Protocol",ph:"MQTT, BLE."},
+      {key:"power",pt:"Energia",en:"Power",ph:"Consumo."}]},
+    image:{pt:"Geração de imagem",en:"Image generation",technique:"crispe",fields:[
+      {key:"subject",pt:"Sujeito e cena",en:"Subject and scene",ph:"O que aparece."},
+      {key:"style",pt:"Estilo",en:"Style",ph:"Fotográfico, ilustração, 3D."},
+      {key:"composition",pt:"Composição",en:"Composition",ph:"Enquadramento e regra dos terços."},
+      {key:"lighting",pt:"Iluminação",en:"Lighting",ph:"Luz e atmosfera."},
+      {key:"palette",pt:"Paleta",en:"Palette",ph:"Cores."},
+      {key:"aspect",pt:"Proporção",en:"Aspect ratio",ph:"1:1, 16:9, 9:16."},
+      {key:"negative",pt:"Negativo",en:"Negative prompt",ph:"O que evitar."},
+      {key:"model",pt:"Modelo",en:"Model",ph:"Ferramenta e parâmetros."}]},
+    video:{pt:"Geração de vídeo por IA",en:"AI video generation",technique:"crispe",fields:[
+      {key:"subject",pt:"Sujeito e ação",en:"Subject and action",ph:"O que acontece."},
+      {key:"motion",pt:"Movimento",en:"Motion",ph:"Câmera e sujeito."},
+      {key:"camera",pt:"Câmera",en:"Camera",ph:"Dolly, pan, estático."},
+      {key:"duration",pt:"Duração",en:"Duration",ph:"Segundos."},
+      {key:"aspect",pt:"Proporção",en:"Aspect ratio",ph:"16:9, 9:16."},
+      {key:"style",pt:"Estilo",en:"Style",ph:"Realista, animação."},
+      {key:"audio",pt:"Áudio",en:"Audio",ph:"Som e trilha."},
+      {key:"model",pt:"Modelo",en:"Model",ph:"Ferramenta."}]},
+    codevideo:{pt:"Vídeo em código",en:"Video in code",technique:"risen",fields:[
+      {key:"engine",pt:"Engine",en:"Engine",ph:"HyperFrames, Remotion, GSAP, Lottie, Three.js."},
+      {key:"scenes",pt:"Cenas",en:"Scenes",ph:"Lista de cenas."},
+      {key:"timeline",pt:"Linha do tempo",en:"Timeline",ph:"Duração por cena."},
+      {key:"assets",pt:"Assets",en:"Assets",ph:"Imagens, fontes, áudio."},
+      {key:"audio",pt:"Áudio",en:"Audio",ph:"Trilha e efeitos."},
+      {key:"fps",pt:"Resolução e fps",en:"Resolution and fps",ph:"1920x1080, 30fps."},
+      {key:"output",pt:"Saída",en:"Output",ph:"MP4, WebM, GIF."}]},
+    audio:{pt:"Áudio e música",en:"Audio and music",technique:"crispe",fields:[
+      {key:"genre",pt:"Gênero",en:"Genre",ph:"Estilo musical."},
+      {key:"mood",pt:"Clima",en:"Mood",ph:"Emoção."},
+      {key:"instruments",pt:"Instrumentos",en:"Instruments",ph:"Lista."},
+      {key:"duration",pt:"Duração",en:"Duration",ph:"Segundos."},
+      {key:"tempo",pt:"Andamento",en:"Tempo",ph:"BPM."},
+      {key:"format",pt:"Formato",en:"Format",ph:"WAV, MP3."}]},
+    voice:{pt:"Narração e voz",en:"Voiceover",technique:"crispe",fields:[
+      {key:"script",pt:"Roteiro",en:"Script",ph:"Texto."},
+      {key:"voice",pt:"Voz",en:"Voice",ph:"Timbre e gênero."},
+      {key:"tone",pt:"Tom",en:"Tone",ph:"Emoção."},
+      {key:"pace",pt:"Ritmo",en:"Pace",ph:"Lento, normal."},
+      {key:"lang",pt:"Idioma",en:"Language",ph:"Idioma."},
+      {key:"format",pt:"Formato",en:"Format",ph:"MP3, WAV."}]},
+    slides:{pt:"Apresentação e slides",en:"Slides and deck",technique:"risen",fields:[
+      {key:"topic",pt:"Tema",en:"Topic",ph:"Assunto."},
+      {key:"count",pt:"Número de slides",en:"Slide count",ph:"Quantidade."},
+      {key:"style",pt:"Estilo",en:"Style",ph:"Visual."},
+      {key:"assets",pt:"Assets",en:"Assets",ph:"Imagens e gráficos."},
+      {key:"notes",pt:"Notas do orador",en:"Speaker notes",ph:"Por slide."},
+      {key:"format",pt:"Formato",en:"Format",ph:"PPTX, HTML, Marp."}]},
+    social:{pt:"Post e carrossel",en:"Post and carousel",technique:"rise",fields:[
+      {key:"platform",pt:"Plataforma",en:"Platform",ph:"Rede."},
+      {key:"format",pt:"Formato",en:"Format",ph:"Post, carrossel, story."},
+      {key:"hook",pt:"Gancho",en:"Hook",ph:"Primeira linha."},
+      {key:"body",pt:"Corpo",en:"Body",ph:"Desenvolvimento."},
+      {key:"cta",pt:"CTA",en:"CTA",ph:"Ação."},
+      {key:"assets",pt:"Assets",en:"Assets",ph:"Imagens."}]},
+    seo:{pt:"Conteúdo SEO",en:"SEO content",technique:"free",fields:[
+      {key:"keyword",pt:"Palavra-chave",en:"Keyword",ph:"Alvo."},
+      {key:"intent",pt:"Intenção",en:"Intent",ph:"Busca."},
+      {key:"outline",pt:"Estrutura",en:"Outline",ph:"Seções."},
+      {key:"length",pt:"Tamanho",en:"Length",ph:"Palavras."},
+      {key:"internal",pt:"Links internos",en:"Internal links",ph:"Relacionados."},
+      {key:"meta",pt:"Meta",en:"Meta",ph:"Título e descrição."}]},
+    email:{pt:"E-mail e sequência",en:"Email and sequence",technique:"rise",fields:[
+      {key:"goal",pt:"Objetivo",en:"Goal",ph:"Conversão."},
+      {key:"audience",pt:"Público",en:"Audience",ph:"Segmento."},
+      {key:"sequence",pt:"Sequência",en:"Sequence",ph:"E-mails."},
+      {key:"tone",pt:"Tom",en:"Tone",ph:"Voz."},
+      {key:"cta",pt:"CTA",en:"CTA",ph:"Ação."},
+      {key:"subject",pt:"Assunto",en:"Subject",ph:"Linha."}]},
+    brand:{pt:"Marca e identidade",en:"Brand and identity",technique:"risen",fields:[
+      {key:"name",pt:"Nome",en:"Name",ph:"Marca."},
+      {key:"values",pt:"Valores",en:"Values",ph:"Princípios."},
+      {key:"voice",pt:"Voz",en:"Voice",ph:"Tom."},
+      {key:"palette",pt:"Paleta",en:"Palette",ph:"Cores."},
+      {key:"type",pt:"Tipografia",en:"Typography",ph:"Fontes."},
+      {key:"apps",pt:"Aplicações",en:"Applications",ph:"Onde usa."}]},
+    logo:{pt:"Logo e ícone",en:"Logo and icon",technique:"crispe",fields:[
+      {key:"concept",pt:"Conceito",en:"Concept",ph:"Ideia."},
+      {key:"style",pt:"Estilo",en:"Style",ph:"Monograma, símbolo."},
+      {key:"palette",pt:"Paleta",en:"Palette",ph:"Cores."},
+      {key:"variants",pt:"Variantes",en:"Variants",ph:"Claro, escuro, mono."},
+      {key:"format",pt:"Formato",en:"Format",ph:"SVG, PNG."}]},
+    thumb:{pt:"Thumbnail e capa",en:"Thumbnail and cover",technique:"crispe",fields:[
+      {key:"subject",pt:"Sujeito",en:"Subject",ph:"Foco."},
+      {key:"text",pt:"Texto",en:"Text",ph:"Frase curta."},
+      {key:"style",pt:"Estilo",en:"Style",ph:"Visual."},
+      {key:"palette",pt:"Paleta",en:"Palette",ph:"Cores."},
+      {key:"aspect",pt:"Proporção",en:"Aspect ratio",ph:"16:9."}]},
+    infographic:{pt:"Infográfico",en:"Infographic",technique:"free",fields:[
+      {key:"data",pt:"Dados",en:"Data",ph:"Números e fontes."},
+      {key:"story",pt:"História",en:"Story",ph:"Roteiro visual."},
+      {key:"layout",pt:"Layout",en:"Layout",ph:"Fluxo."},
+      {key:"palette",pt:"Paleta",en:"Palette",ph:"Cores."},
+      {key:"format",pt:"Formato",en:"Format",ph:"PNG, SVG."}]},
+    threed:{pt:"Cena 3D",en:"3D scene",technique:"risen",fields:[
+      {key:"scene",pt:"Cena",en:"Scene",ph:"Ambiente."},
+      {key:"objects",pt:"Objetos",en:"Objects",ph:"Lista."},
+      {key:"materials",pt:"Materiais",en:"Materials",ph:"Texturas."},
+      {key:"lighting",pt:"Iluminação",en:"Lighting",ph:"Luzes."},
+      {key:"camera",pt:"Câmera",en:"Camera",ph:"Ângulo."},
+      {key:"engine",pt:"Engine",en:"Engine",ph:"Three.js, Blender."}]},
+    shader:{pt:"Shader e efeito",en:"Shader and effect",technique:"rise",fields:[
+      {key:"effect",pt:"Efeito",en:"Effect",ph:"O que faz."},
+      {key:"inputs",pt:"Entradas",en:"Inputs",ph:"Uniforms."},
+      {key:"platform",pt:"Plataforma",en:"Platform",ph:"WebGL, GLSL."},
+      {key:"perf",pt:"Desempenho",en:"Performance",ph:"Custo."},
+      {key:"fallback",pt:"Fallback",en:"Fallback",ph:"Sem suporte."}]},
+    animweb:{pt:"Animação web",en:"Web animation",technique:"rise",fields:[
+      {key:"elements",pt:"Elementos",en:"Elements",ph:"O que anima."},
+      {key:"trigger",pt:"Gatilho",en:"Trigger",ph:"Scroll, clique."},
+      {key:"duration",pt:"Duração",en:"Duration",ph:"Tempo."},
+      {key:"easing",pt:"Easing",en:"Easing",ph:"Curva."},
+      {key:"engine",pt:"Engine",en:"Engine",ph:"CSS, GSAP, WAAPI."},
+      {key:"reduced",pt:"Reduced motion",en:"Reduced motion",ph:"Alternativa."}]},
+    tests:{pt:"Suíte de testes",en:"Test suite",technique:"risen",fields:[
+      {key:"scope",pt:"Escopo",en:"Scope",ph:"O que cobre."},
+      {key:"framework",pt:"Framework",en:"Framework",ph:"Jest, Vitest, JUnit."},
+      {key:"cases",pt:"Casos",en:"Cases",ph:"Cenários."},
+      {key:"coverage",pt:"Cobertura",en:"Coverage",ph:"Meta."},
+      {key:"mocks",pt:"Mocks",en:"Mocks",ph:"Dependências."},
+      {key:"ci",pt:"CI",en:"CI",ph:"Pipeline."}]},
+    refactor:{pt:"Refatoração",en:"Refactoring",technique:"risen",fields:[
+      {key:"target",pt:"Alvo",en:"Target",ph:"Arquivo ou módulo."},
+      {key:"goals",pt:"Objetivos",en:"Goals",ph:"Resultado."},
+      {key:"constraints",pt:"Restrições",en:"Constraints",ph:"Não mudar."},
+      {key:"steps",pt:"Passos",en:"Steps",ph:"Sequência."},
+      {key:"verify",pt:"Verificação",en:"Verification",ph:"Como provar."}]},
+    review:{pt:"Revisão de código",en:"Code review",technique:"free",fields:[
+      {key:"scope",pt:"Escopo",en:"Scope",ph:"Diff ou arquivos."},
+      {key:"focus",pt:"Foco",en:"Focus",ph:"Segurança, bugs."},
+      {key:"severity",pt:"Severidade",en:"Severity",ph:"Crítico a menor."},
+      {key:"output",pt:"Saída",en:"Output",ph:"Formato."},
+      {key:"check",pt:"Checklist",en:"Checklist",ph:"Itens."}]},
+    research:{pt:"Pesquisa e relatório",en:"Research and report",technique:"risen",fields:[
+      {key:"question",pt:"Pergunta",en:"Question",ph:"O que responder."},
+      {key:"sources",pt:"Fontes",en:"Sources",ph:"Primárias."},
+      {key:"depth",pt:"Profundidade",en:"Depth",ph:"Nível."},
+      {key:"format",pt:"Formato",en:"Format",ph:"Relatório."},
+      {key:"cite",pt:"Citações",en:"Citations",ph:"Por afirmação."}]},
+    migration:{pt:"Migração",en:"Migration",technique:"risen",fields:[
+      {key:"from",pt:"De",en:"From",ph:"Origem."},
+      {key:"to",pt:"Para",en:"To",ph:"Destino."},
+      {key:"data",pt:"Dados",en:"Data",ph:"Volume."},
+      {key:"steps",pt:"Passos",en:"Steps",ph:"Sequência."},
+      {key:"rollback",pt:"Rollback",en:"Rollback",ph:"Reversão."},
+      {key:"verify",pt:"Verificação",en:"Verification",ph:"Prova."}]},
+    sheet:{pt:"Planilha",en:"Spreadsheet",technique:"free",fields:[
+      {key:"purpose",pt:"Propósito",en:"Purpose",ph:"Uso."},
+      {key:"sheets",pt:"Abas",en:"Sheets",ph:"Lista."},
+      {key:"columns",pt:"Colunas",en:"Columns",ph:"Campos."},
+      {key:"formulas",pt:"Fórmulas",en:"Formulas",ph:"Cálculos."},
+      {key:"charts",pt:"Gráficos",en:"Charts",ph:"Visual."},
+      {key:"format",pt:"Formato",en:"Format",ph:"XLSX, CSV."}]},
+    other:{pt:"Outro",en:"Other",technique:"free",fields:[
+      {key:"details",pt:"Detalhes",en:"Details",ph:"O que for relevante."}]}
+  };
+
+  var TEMPLATES=[
+    {id:"t1",taskType:"landing",technique:"costar",title:{pt:"Landing page de SaaS",en:"SaaS landing page"},desc:{pt:"Página de conversão com prova e CTA.",en:"Conversion page with proof and CTA."},patch:{role:"Designer de produto e redator de conversão",objective:"Criar uma landing page que converta visitantes em cadastros.",task:"Entregar HTML, CSS e JS em um arquivo, responsivo e acessível.",stack:"HTML, CSS, JS puro",framework:"Nenhum",architecture:"Página única",outputFormat:"Código completo em um arquivo, seguido de notas.",constraints:"Sem dependências externas. Sem animação em laço.",style:"Direto e persuasivo",tone:"Profissional",audience:"Fundadores e times de produto"},taskFields:{sections:"Hero, problema, solução, recursos, prova, preços, FAQ, CTA final",hero:"Headline com a proposta central e sub que resume o ganho",cta:"Cadastro gratuito, sem cartão",proof:"Depoimentos reais e números verificáveis"}},
+    {id:"t2",taskType:"api",technique:"risen",title:{pt:"API REST",en:"REST API"},desc:{pt:"Endpoints, auth e OpenAPI.",en:"Endpoints, auth and OpenAPI."},patch:{role:"Engenheiro de backend sênior",objective:"Projetar uma API REST clara e segura.",task:"Entregar contratos,/schemas e exemplos.",stack:"Node, Postgres",framework:"Fastify",architecture:"Camadas com domínio isolado",outputFormat:"OpenAPI e exemplos de requisição.",constraints:"Validação em todas as entradas. Códigos de status corretos."},taskFields:{endpoints:"CRUD de recursos com paginação",auth:"Token por escopo",versioning:"v1 na URL",errors:"RFC 7807",docs:"OpenAPI 3.1"}},
+    {id:"t3",taskType:"automation",technique:"rise",title:{pt:"Automação de tarefa",en:"Task automation"},desc:{pt:"Gatilho, passos e retentativas.",en:"Trigger, steps and retries."},patch:{role:"Engenheiro de automação",objective:"Automatizar um fluxo repetitivo com segurança.",task:"Descrever gatilho, passos e tratamento de falhas.",outputFormat:"Passos numerados e pseudocódigo.",constraints:"Idempotente. Não repetir ações em falha."},taskFields:{trigger:"Novo arquivo em uma pasta",steps:"Ler, validar, transformar, salvar",io:"CSV de entrada, JSON de saída",errors:"Retentar 3 vezes com espera",schedule:"A cada 5 minutos"}},
+    {id:"t4",taskType:"software",technique:"risen",title:{pt:"Refatoração de código",en:"Code refactoring"},desc:{pt:"Módulos, testes e erros.",en:"Modules, tests and errors."},patch:{role:"Engenheiro de software sênior",objective:"Refatorar sem mudar o comportamento.",task:"Preservar testes e reduzir acoplamento.",outputFormat:"Diff e justificativa.",constraints:"Não alterar API pública. Cobrir com testes."},taskFields:{modules:"Separar domínio de infraestrutura",data:"Entidades imutáveis",tests:"Testes antes e depois",errors:"Propagar erro com contexto"}},
+    {id:"t5",taskType:"agent",technique:"risen",title:{pt:"Agente de pesquisa",en:"Research agent"},desc:{pt:"Objetivo, ferramentas e avaliação.",en:"Goal, tools and evaluation."},patch:{role:"Arquiteto de agentes",objective:"Criar um agente que pesquise e sintetize com fontes.",task:"Definir loop, ferramentas e guardrails.",outputFormat:"Especificação do agente e critérios de avaliação.",constraints:"Citar fontes. Não inventar."},taskFields:{goal:"Pesquisar um tema e entregar síntese citada",tools:"Busca web, leitura de página",loop:"Planejar, buscar, ler, sintetizar, revisar",guard:"Não agir fora do escopo",eval:"Precisão e cobertura"}},
+    {id:"t6",taskType:"dashboard",technique:"costar",title:{pt:"Dashboard de métricas",en:"Metrics dashboard"},desc:{pt:"Métricas, gráficos e filtros.",en:"Metrics, charts and filters."},patch:{role:"Analista de dados e designer de informação",objective:"Criar um dashboard que responda perguntas de negócio.",task:"Entregar layout e código do dashboard.",outputFormat:"Código e descrição das métricas.",constraints:"Eixos em zero. Sem números inventados."},taskFields:{metrics:"Receita, churn, ativação",charts:"Linha e barra",filters:"Período e segmento",refresh:"Diária"}},
+    {id:"t7",taskType:"image",technique:"crispe",title:{pt:"Ilustração editorial",en:"Editorial illustration"},desc:{pt:"Imagem com conceito e estilo definidos.",en:"Image with concept and style."},patch:{role:"Diretor de arte e ilustrador",objective:"Criar uma ilustração editorial com conceito claro.",task:"Descrever a imagem e entregar o prompt final.",style:"Ilustração vetorial",tone:"Sofisticado",outputFormat:"Prompt de imagem com parâmetros.",constraints:"Sem texto na imagem. Composição limpa."},taskFields:{subject:"Mão segurando uma lâmpada feita de linhas",style:"Traço fino, paleta de duas cores",composition:"Centralizada, respiro",lighting:"Plana e difusa",palette:"Preto, branco e um acento",aspect:"4:3",negative:"Texto, marcas, ruído",model:"Ferramenta de imagem, passos 30"}},
+    {id:"t8",taskType:"image",technique:"crispe",title:{pt:"Foto de produto",en:"Product photo"},desc:{pt:"Foto de estúdio com fundo e luz.",en:"Studio photo with background and light."},patch:{role:"Fotógrafo de produto",objective:"Criar uma foto de produto pronta para e-commerce.",task:"Entregar o prompt de imagem com luz e fundo.",style:"Fotografia de estúdio",outputFormat:"Prompt com câmera, luz e proporção.",constraints:"Sem distorção. Produto nítido."},taskFields:{subject:"Frasco de perfume sobre pedestal",style:"Limpo e premium",composition:"Regra dos terços",lighting:"Luz suave com sombra",palette:"Tons neutros",aspect:"1:1",negative:"Marca d'água, texto",model:"Ferramenta de imagem"}},
+    {id:"t9",taskType:"video",technique:"crispe",title:{pt:"Reel de produto",en:"Product reel"},desc:{pt:"Vídeo curto com movimento e CTA.",en:"Short video with motion and CTA."},patch:{role:"Diretor de vídeo",objective:"Criar um reel de produto de 15 segundos.",task:"Entregar o prompt de vídeo com movimento e áudio.",style:"Dinâmico e realista",outputFormat:"Prompt de vídeo com duração e proporção.",constraints:"Sem texto gerado. Movimento suave."},taskFields:{subject:"Produto girando em fundo infinito",motion:"Órbita lenta",camera:"Dolly in",duration:"15s",aspect:"9:16",style:"Realista",audio:"Trilha energética",model:"Ferramenta de vídeo"}},
+    {id:"t10",taskType:"codevideo",technique:"risen",title:{pt:"Lançamento em HyperFrames",en:"Launch film in HyperFrames"},desc:{pt:"Vídeo em código com cenas e timeline.",en:"Video in code with scenes and timeline."},patch:{role:"Engenheiro de vídeo em código",objective:"Criar um vídeo de lançamento em HyperFrames.",task:"Entregar o projeto HyperFrames com cenas e render.",engine:"HyperFrames",outputFormat:"Código do projeto e comando de render.",constraints:" Determinístico e seek-safe. Sem dependências quebradas."},taskFields:{engine:"HyperFrames",scenes:"Abertura, problema, solução, CTA",timeline:"4 cenas de 3s",assets:"Logo, fontes, trilha",audio:"Trilha de 12s",fps:"1920x1080, 30fps",output:"MP4"}},
+    {id:"t11",taskType:"codevideo",technique:"risen",title:{pt:"Animação de logo em Remotion",en:"Logo animation in Remotion"},desc:{pt:"Animação de marca em React.",en:"Brand animation in React."},patch:{role:"Desenvolvedor Remotion",objective:"Criar uma animação de logo em Remotion.",task:"Entregar a composição e o render.",engine:"Remotion",outputFormat:"Código da composição e comando.",constraints:"Frame-driven e determinístico."},taskFields:{engine:"Remotion",scenes:"Logo entrando e tagline",timeline:"5s",assets:"SVG do logo",audio:"Assinatura sonora",fps:"1080p, 30fps",output:"MP4"}},
+    {id:"t12",taskType:"audio",technique:"crispe",title:{pt:"Trilha de fundo",en:"Background track"},desc:{pt:"Música com clima e andamento.",en:"Music with mood and tempo."},patch:{role:"Compositor",objective:"Criar uma trilha de fundo para vídeo.",task:"Entregar o prompt de áudio com gênero e duração.",outputFormat:"Prompt de música com parâmetros.",constraints:"Sem vocais. Loop perfeito."},taskFields:{genre:"Eletrônica minimalista",mood:"Foco e confiança",instruments:"Synth, baixo, percussão leve",duration:"60s",tempo:"100 BPM",format:"WAV"}},
+    {id:"t13",taskType:"voice",technique:"crispe",title:{pt:"Narração de vídeo",en:"Video voiceover"},desc:{pt:"Voz com tom e ritmo.",en:"Voice with tone and pace."},patch:{role:"Diretor de locução",objective:"Criar a narração de um vídeo de 60s.",task:"Entregar o prompt de voz com roteiro e tom.",outputFormat:"Prompt de voz com parâmetros.",constraints:"Sem ruído. Pausas naturais."},taskFields:{script:"Texto do roteiro",voice:"Voz masculina, grave",tone:"Confiante e próximo",pace:"Normal",lang:"Português do Brasil",format:"MP3"}},
+    {id:"t14",taskType:"slides",technique:"risen",title:{pt:"Deck de pitch",en:"Pitch deck"},desc:{pt:"Apresentação com narrativa.",en:"Deck with narrative."},patch:{role:"Designer de apresentações",objective:"Criar um deck de pitch de 10 slides.",task:"Entregar o deck com notas do orador.",style:"Minimalista",outputFormat:"HTML ou PPTX com notas.",constraints:"Uma ideia por slide. Sem excesso de texto."},taskFields:{topic:"Pitch de uma startup",count:"10",style:"Preto e branco",assets:"Gráficos simples",notes:"Uma frase por slide",format:"HTML"}},
+    {id:"t15",taskType:"social",technique:"rise",title:{pt:"Carrossel de dicas",en:"Tips carousel"},desc:{pt:"Post em carrossel com gancho.",en:"Carousel post with hook."},patch:{role:"Redator de social",objective:"Criar um carrossel de 7 slides com dicas.",task:"Entregar o texto por slide e o CTA.",tone:"Direto",outputFormat:"Texto por slide e legenda.",constraints:"Sem clichês. Gancho forte."},taskFields:{platform:"LinkedIn",format:"Carrossel",hook:"O erro que custa horas",body:"3 dicas práticas",cta:"Salve para depois",assets:"Capa com título"}},
+    {id:"t16",taskType:"seo",technique:"free",title:{pt:"Artigo de blog SEO",en:"SEO blog article"},desc:{pt:"Artigo otimizado com intenção.",en:"Optimized article with intent."},patch:{role:"Estrategista de conteúdo",objective:"Criar um artigo otimizado para uma palavra-chave.",task:"Entregar o artigo com meta e links internos.",outputFormat:"Markdown com meta.",constraints:"Sem enchimento. Dados verificáveis."},taskFields:{keyword:"prompt builder",intent:"Informacional",outline:"O que é, como usar, exemplos",length:"1500 palavras",internal:"Página de templates",meta:"Título e descrição"}},
+    {id:"t17",taskType:"email",technique:"rise",title:{pt:"Sequência de boas-vindas",en:"Welcome sequence"},desc:{pt:"Três e-mails com conversão.",en:"Three emails with conversion."},patch:{role:"Redator de e-mail",objective:"Criar uma sequência de boas-vindas de 3 e-mails.",task:"Entregar assunto, corpo e CTA de cada e-mail.",tone:"Próximo e útil",outputFormat:"E-mails numerados.",constraints:"Sem spam. Um CTA por e-mail."},taskFields:{goal:"Ativar o cadastro",audience:"Novos usuários",sequence:"3 e-mails",tone:"Próximo",cta:"Criar o primeiro prompt",subject:"Bem-vindo"}},
+    {id:"t18",taskType:"brand",technique:"risen",title:{pt:"Identidade de marca",en:"Brand identity"},desc:{pt:"Nome, voz e paleta.",en:"Name, voice and palette."},patch:{role:"Estrategista de marca",objective:"Definir a identidade de uma marca.",task:"Entregar nome, valores, voz e paleta.",outputFormat:"Guia de marca resumido.",constraints:"Coerência. Sem clichês."},taskFields:{name:"Nome da marca",values:"Clareza, coragem",voice:"Direta e humana",palette:"Preto, branco, acento",type:"Sans de sistema",apps:"Site, social, produto"}},
+    {id:"t19",taskType:"logo",technique:"crispe",title:{pt:"Logo minimalista",en:"Minimalist logo"},desc:{pt:"Símbolo simples e versátil.",en:"Simple and versatile mark."},patch:{role:"Designer de marca",objective:"Criar um logo minimalista.",task:"Entregar o prompt do logo e variantes.",style:"Monoline",outputFormat:"Prompt e variantes.",constraints:"Legível em 16px. Sem detalhe excessivo."},taskFields:{concept:"Monograma com inicial",style:"Traço único",palette:"Preto e branco",variants:"Claro, escuro, mono",format:"SVG"}},
+    {id:"t20",taskType:"thumb",technique:"crispe",title:{pt:"Thumbnail de vídeo",en:"Video thumbnail"},desc:{pt:"Capa com texto e foco.",en:"Cover with text and focus."},patch:{role:"Designer de thumbnails",objective:"Criar uma thumbnail de vídeo.",task:"Entregar o prompt da thumbnail.",style:"Alto contraste",outputFormat:"Prompt com proporção 16:9.",constraints:"Texto curto. Rosto ou produto nítido."},taskFields:{subject:"Rosto surpreso",text:"O erro 90% comete",style:"Colagem vibrante",palette:"Amarelo e preto",aspect:"16:9"}},
+    {id:"t21",taskType:"infographic",technique:"free",title:{pt:"Infográfico de dados",en:"Data infographic"},desc:{pt:"Dados contados como história.",en:"Data told as a story."},patch:{role:"Designer de informação",objective:"Criar um infográfico com dados reais.",task:"Entregar o roteiro visual e o layout.",outputFormat:"SVG ou PNG.",constraints:"Fontes citadas. Sem números inventados."},taskFields:{data:"Números e fontes",story:"Do problema à solução",layout:"Fluxo vertical",palette:"Duas cores",format:"SVG"}},
+    {id:"t22",taskType:"threed",technique:"risen",title:{pt:"Cena de produto 3D",en:"3D product scene"},desc:{pt:"Cena com materiais e luz.",en:"Scene with materials and light."},patch:{role:"Artista 3D",objective:"Criar uma cena de produto em Three.js.",task:"Entregar a cena com câmera e luz.",engine:"Three.js",outputFormat:"Código da cena.",constraints:"Performance em 60fps."},taskFields:{scene:"Estúdio infinito",objects:"Produto central",materials:"Metal escovado",lighting:"Luz de estúdio",camera:"35mm",engine:"Three.js"}},
+    {id:"t23",taskType:"animweb",technique:"rise",title:{pt:"Animação de scroll",en:"Scroll animation"},desc:{pt:"Elementos que reagem ao scroll.",en:"Elements reacting to scroll."},patch:{role:"Desenvolvedor de animação web",objective:"Criar uma animação de scroll.",task:"Entregar o código e a alternativa reduced-motion.",engine:"GSAP",outputFormat:"HTML, CSS e JS.",constraints:"Sem scroll-jacking. Respeitar reduced-motion."},taskFields:{elements:"Título e cards",trigger:"Scroll",duration:"1.2s",easing:"power2.out",engine:"GSAP",reduced:"Fade simples"}},
+    {id:"t24",taskType:"tests",technique:"risen",title:{pt:"Testes unitários",en:"Unit tests"},desc:{pt:"Casos e cobertura.",en:"Cases and coverage."},patch:{role:"Engenheiro de qualidade",objective:"Criar uma suíte de testes unitários.",task:"Entregar testes e cobertura mínima.",framework:"Vitest",outputFormat:"Arquivos de teste e relatório.",constraints:"Sem flakes. Mocks claros."},taskFields:{scope:"Domínio da aplicação",framework:"Vitest",cases:"Feliz, erro, borda",coverage:"80%",mocks:"Repositórios",ci:"GitHub Actions"}},
+    {id:"t25",taskType:"refactor",technique:"risen",title:{pt:"Refatoração de módulo",en:"Module refactoring"},desc:{pt:"Passos e verificação.",en:"Steps and verification."},patch:{role:"Engenheiro de software sênior",objective:"Refatorar um módulo sem mudar comportamento.",task:"Entregar o diff e a prova de que nada quebrou.",outputFormat:"Diff e justificativa.",constraints:"Preservar API pública. Testes verdes."},taskFields:{target:"Módulo de autenticação",goals:"Reduzir acoplamento",constraints:"Não mudar a API",steps:"Extrair, nomear, testar",verify:"Testes antes e depois"}},
+    {id:"t26",taskType:"review",technique:"free",title:{pt:"Revisão de pull request",en:"Pull request review"},desc:{pt:"Achados por severidade.",en:"Findings by severity."},patch:{role:"Revisor de código sênior",objective:"Revisar um pull request.",task:"Entregar achados por severidade com sugestões.",outputFormat:"Lista por severidade.",constraints:"Ser específico. Citar linhas."},taskFields:{scope:"Diff do PR",focus:"Segurança e bugs",severity:"Crítico a menor",output:"Comentários acionáveis",check:"Testes, tratamento de erro"}},
+    {id:"t27",taskType:"research",technique:"risen",title:{pt:"Relatório de pesquisa",en:"Research report"},desc:{pt:"Fontes e citações por afirmação.",en:"Sources and citations per claim."},patch:{role:"Pesquisador",objective:"Pesquisar um tema e entregar um relatório citado.",task:"Entregar síntese com fontes por afirmação.",outputFormat:"Relatório em Markdown.",constraints:"Não inventar. Citar fontes primárias."},taskFields:{question:"Qual o impacto de X",sources:"Artigos e docs oficiais",depth:"Intermediária",format:"Markdown",cite:"Uma fonte por afirmação"}},
+    {id:"t28",taskType:"migration",technique:"risen",title:{pt:"Migração de banco",en:"Database migration"},desc:{pt:"Passos, rollback e prova.",en:"Steps, rollback and proof."},patch:{role:"Engenheiro de dados",objective:"Migrar um banco de dados com segurança.",task:"Entregar o plano de migração com rollback.",outputFormat:"Plano numerado e scripts.",constraints:"Sem perda de dados. Reversível."},taskFields:{from:"Postgres 12",to:"Postgres 16",data:"500 GB",steps:"Backup, duplicar, migrar, validar",rollback:"Restaurar snapshot",verify:"Contagem e checksum"}},
+    {id:"t29",taskType:"sheet",technique:"free",title:{pt:"Planilha financeira",en:"Financial spreadsheet"},desc:{pt:"Abas, fórmulas e gráficos.",en:"Sheets, formulas and charts."},patch:{role:"Analista financeiro",objective:"Criar uma planilha de controle financeiro.",task:"Entregar a estrutura com fórmulas e gráficos.",outputFormat:"XLSX.",constraints:"Fórmulas corretas. Sem hardcode."},taskFields:{purpose:"Controle mensal",sheets:"Receitas, despesas, resumo",columns:"Data, categoria, valor",formulas:"Soma e total por categoria",charts:"Pizza de despesas",format:"XLSX"}}
+  ];
+
+  var FIELD_ORDER=["prePrompt","role","functions","objective","task","stack","framework","language","architecture","deliverables","models","agents","skills","links","images","style","tone","audience","examples","constraints","outputFormat"];
+  var FIELD_LABEL={prePrompt:{pt:"Pré-prompt",en:"Pre-prompt"},role:{pt:"Papel",en:"Role"},functions:{pt:"Funções",en:"Functions"},objective:{pt:"Objetivo",en:"Objective"},task:{pt:"Tarefa",en:"Task"},stack:{pt:"Stack",en:"Stack"},framework:{pt:"Framework",en:"Framework"},language:{pt:"Linguagem",en:"Language"},architecture:{pt:"Arquitetura",en:"Architecture"},deliverables:{pt:"Entregáveis",en:"Deliverables"},models:{pt:"Modelos e providers",en:"Models and providers"},agents:{pt:"Equipe de subagentes",en:"Subagent team"},skills:{pt:"Skills",en:"Skills"},links:{pt:"Links",en:"Links"},images:{pt:"Anexos",en:"Attachments"},style:{pt:"Estilo",en:"Style"},tone:{pt:"Tom",en:"Tone"},audience:{pt:"Público",en:"Audience"},examples:{pt:"Exemplos",en:"Examples"},constraints:{pt:"Restrições",en:"Constraints"},outputFormat:{pt:"Formato de saída",en:"Output format"}};
+
+  function defaultState(){return {lang:"pt",theme:"mono",technique:"costar",taskType:"site",title:"",prePrompt:"",objective:"",task:"",role:"",functions:"",style:"",tone:"",audience:"",models:"",stack:"",framework:"",language:"",architecture:"",deliverables:"",constraints:"",outputFormat:"",examples:"",agents:[],links:[],images:[],skills:[],taskFields:{}};}
+
+  var state=defaultState();
+  var drafts=[];
+  var activeDraftId=null;
+  var viewMode="rendered";
+
+  function loadStore(){
+    try{var raw=localStorage.getItem(LS_KEY); if(!raw)return; var d=JSON.parse(raw); if(d&&Array.isArray(d.drafts)){drafts=d.drafts; activeDraftId=d.activeId||null;}}catch(e){}
+    if(activeDraftId){var x=drafts.filter(function(y){return y.id===activeDraftId;})[0]; if(x&&x.state)state=Object.assign(defaultState(),x.state);}
+    if(!state.taskFields)state.taskFields={};
+  }
+  function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify({drafts:drafts,activeId:activeDraftId}));}catch(e){}}
+  function t(k){var l=I18N[state.lang]||I18N.pt; return l[k]!=null?l[k]:(I18N.pt[k]!=null?I18N.pt[k]:k);}
+
+  function applyTheme(){
+    var th=THEMES[state.theme]||THEMES.mono; var r=document.documentElement.style;
+    r.setProperty("--bg",th.bg); r.setProperty("--bg-2",th.bg2); r.setProperty("--bg-3",th.bg3);
+    r.setProperty("--fg",th.fg); r.setProperty("--muted",th.muted); r.setProperty("--accent",th.accent);
+    r.setProperty("--accent-ink",th.bg);
+    var meta=document.querySelector('meta[name="theme-color"]'); if(meta)meta.setAttribute("content",th.bg);
+  }
+
+  function applyLang(){
+    document.documentElement.lang=state.lang==="en"?"en":"pt-BR";
+    document.querySelectorAll("[data-i18n]").forEach(function(n){n.textContent=t(n.getAttribute("data-i18n"));});
+    document.querySelectorAll("[data-i18n-aria]").forEach(function(n){n.setAttribute("aria-label",t(n.getAttribute("data-i18n-aria")));});
+    document.querySelectorAll("[data-i18n-ph]").forEach(function(n){n.setAttribute("placeholder",t(n.getAttribute("data-i18n-ph")));});
+    var lb=document.getElementById("langToggle"); lb.textContent=state.lang==="en"?"PT":"EN"; lb.setAttribute("aria-pressed",state.lang==="en"?"true":"false");
+    renderTechniqueSelect(); renderTaskTypeSelect(); renderTaskFields(); renderSkillList(); renderDraftList(); renderThemeGrid();
+  }
+
+  function renderTechniqueSelect(){var s=document.getElementById("technique"); s.innerHTML=""; Object.keys(TECHNIQUES).forEach(function(k){var o=document.createElement("option"); o.value=k; o.textContent=TECHNIQUES[k][state.lang]||TECHNIQUES[k].pt; s.appendChild(o);}); s.value=state.technique;}
+  function renderTaskTypeSelect(){var s=document.getElementById("taskType"); s.innerHTML=""; Object.keys(TASK_TYPES).forEach(function(k){var o=document.createElement("option"); o.value=k; o.textContent=TASK_TYPES[k][state.lang]||TASK_TYPES[k].pt; s.appendChild(o);}); s.value=state.taskType;}
+  function renderThemeGrid(){
+    var g=document.getElementById("themeGrid"); g.innerHTML="";
+    Object.keys(THEMES).forEach(function(k){
+      var th=THEMES[k]; var b=document.createElement("button"); b.className="theme"; b.type="button"; b.setAttribute("aria-pressed",state.theme===k?"true":"false");
+      var sw=document.createElement("span"); sw.className="sw"; sw.style.background=th.bg; sw.style.color=th.fg; sw.style.border="1px solid "+th.muted; sw.textContent="Aa";
+      var nm=document.createElement("span"); nm.textContent=th[state.lang]||th.pt;
+      b.appendChild(sw); b.appendChild(nm);
+      b.addEventListener("click",function(){state.theme=k; applyTheme(); renderThemeGrid(); persist(); toast(t("themeApplied"));});
+      g.appendChild(b);
+    });
+  }
+
+  function renderTaskFields(){
+    var box=document.getElementById("taskFields"); box.innerHTML=""; var tt=TASK_TYPES[state.taskType];
+    if(!tt||!tt.fields){return;}
+    tt.fields.forEach(function(f){
+      var c=document.createElement("div"); c.className="campo";
+      var lab=document.createElement("label"); lab.textContent=f[state.lang]||f.pt;
+      var ta=document.createElement("textarea"); ta.value=(state.taskFields||{})[f.key]||""; ta.setAttribute("aria-label",f[state.lang]||f.pt);
+      ta.placeholder=f.ph||"";
+      ta.addEventListener("input",function(){state.taskFields[f.key]=ta.value; render(); persist();});
+      c.appendChild(lab); c.appendChild(ta); box.appendChild(c);
+    });
+  }
+
+  function renderSkillList(){
+    var box=document.getElementById("skillList"); box.innerHTML="";
+    if(state.skills.length===0){var e=document.createElement("span"); e.className="hint"; e.textContent=t("noSkills"); box.appendChild(e); return;}
+    state.skills.forEach(function(name){
+      var chip=document.createElement("span"); chip.className="chip";
+      var sp=document.createElement("span"); sp.textContent=name;
+      var btn=document.createElement("button"); btn.type="button"; btn.textContent="×"; btn.setAttribute("aria-label",(state.lang==="en"?"Remove skill ":"Remover skill ")+name);
+      btn.addEventListener("click",function(){state.skills=state.skills.filter(function(x){return x!==name;}); renderSkillList(); render(); persist();});
+      chip.appendChild(sp); chip.appendChild(btn); box.appendChild(chip);
+    });
+  }
+
+  function agentRow(a){
+    var wrap=document.createElement("div"); wrap.className="item";
+    var grow=document.createElement("div"); grow.className="cresce";
+    var l1=document.createElement("div"); l1.className="linha";
+    function fld(lab,val,fn,tag){var c=document.createElement("div"); c.className="campo"; var l=document.createElement("label"); l.textContent=lab; var el=document.createElement(tag||"input"); if(tag!=="textarea")el.type="text"; el.value=val||""; el.setAttribute("aria-label",lab); el.addEventListener("input",function(){fn(el.value); render(); persist();}); c.appendChild(l); c.appendChild(el); return c;}
+    l1.appendChild(fld(t("agRole"),a.role,function(v){a.role=v;}));
+    l1.appendChild(fld(t("agProvider"),a.provider,function(v){a.provider=v;}));
+    grow.appendChild(l1);
+    grow.appendChild(fld(t("agModel"),a.model,function(v){a.model=v;}));
+    grow.appendChild(fld(t("agTask"),a.task,function(v){a.task=v;},"textarea"));
+    grow.appendChild(fld(t("agDeps"),a.deps,function(v){a.deps=v;}));
+    var rem=document.createElement("button"); rem.className="rem"; rem.type="button"; rem.textContent="×"; rem.setAttribute("aria-label",state.lang==="en"?"Remove subagent":"Remover subagente");
+    rem.addEventListener("click",function(){state.agents=state.agents.filter(function(x){return x!==a;}); renderAgentList(); render(); persist();});
+    wrap.appendChild(grow); wrap.appendChild(rem); return wrap;
+  }
+  function renderAgentList(){var box=document.getElementById("agentList"); box.innerHTML=""; if(state.agents.length===0){var e=document.createElement("span"); e.className="hint"; e.textContent=t("noDrafts").replace(/.*/, state.lang==="en"?"No subagents.":"Nenhum subagente."); box.appendChild(e);} state.agents.forEach(function(a){box.appendChild(agentRow(a));});}
+
+  function linkRow(l){
+    var wrap=document.createElement("div"); wrap.className="item"; var grow=document.createElement("div"); grow.className="cresce"; var row=document.createElement("div"); row.className="linha";
+    function fld(lab,val,fn,type){var c=document.createElement("div"); c.className="campo"; var lb=document.createElement("label"); lb.textContent=lab; var el=document.createElement("input"); el.type=type||"text"; el.value=val||""; el.setAttribute("aria-label",lab); el.addEventListener("input",function(){fn(el.value); render(); persist();}); c.appendChild(lb); c.appendChild(el); return c;}
+    row.appendChild(fld(t("linkLabel"),l.label,function(v){l.label=v;}));
+    row.appendChild(fld(t("linkUrl"),l.url,function(v){l.url=v;},"url"));
+    grow.appendChild(row);
+    var rem=document.createElement("button"); rem.className="rem"; rem.type="button"; rem.textContent="×"; rem.setAttribute("aria-label",state.lang==="en"?"Remove link":"Remover link");
+    rem.addEventListener("click",function(){state.links=state.links.filter(function(x){return x!==l;}); renderLinkList(); render(); persist();});
+    wrap.appendChild(grow); wrap.appendChild(rem); return wrap;
+  }
+  function renderLinkList(){var box=document.getElementById("linkList"); box.innerHTML=""; state.links.forEach(function(l){box.appendChild(linkRow(l));});}
+
+  function anexoRow(a){
+    var wrap=document.createElement("div"); wrap.className="anexo";
+    var cab=document.createElement("div"); cab.className="cab"; var b=document.createElement("b"); b.textContent=a.name||t("attachCount");
+    var meta=document.createElement("span"); meta.className="meta"; meta.textContent=a.type?(a.type+" · "+Math.round((a.size||0)/1024)+" KB"):""; cab.appendChild(b); cab.appendChild(meta);
+    var pathC=document.createElement("div"); pathC.className="campo"; var labP=document.createElement("label"); labP.textContent=t("anexoPath");
+    var inP=document.createElement("input"); inP.type="text"; inP.value=a.path||""; inP.setAttribute("aria-label",t("anexoPath")); inP.placeholder=t("pathPh");
+    inP.addEventListener("input",function(){a.path=inP.value; render(); persist();}); pathC.appendChild(labP); pathC.appendChild(inP);
+    wrap.appendChild(cab); wrap.appendChild(pathC);
+    if(a.text!=null){var tg=document.createElement("label"); tg.className="toggle"; var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!a.includeText; cb.addEventListener("change",function(){a.includeText=cb.checked; render(); persist();}); var sp=document.createElement("span"); sp.textContent=t("anexoIncludeText"); tg.appendChild(cb); tg.appendChild(sp); wrap.appendChild(tg);}
+    if(a.base64){var tg2=document.createElement("label"); tg2.className="toggle"; var cb2=document.createElement("input"); cb2.type="checkbox"; cb2.checked=!!a.includeBase64; cb2.addEventListener("change",function(){a.includeBase64=cb2.checked; render(); persist();}); var sp2=document.createElement("span"); sp2.textContent=t("anexoIncludeB64"); tg2.appendChild(cb2); tg2.appendChild(sp2); wrap.appendChild(tg2);}
+    var rem=document.createElement("button"); rem.className="rem"; rem.type="button"; rem.textContent="×"; rem.style.alignSelf="flex-start"; rem.setAttribute("aria-label",state.lang==="en"?"Remove attachment":"Remover anexo");
+    rem.addEventListener("click",function(){state.images=state.images.filter(function(x){return x!==a;}); renderAnexoList(); render(); persist();});
+    wrap.appendChild(rem); return wrap;
+  }
+  function renderAnexoList(){var box=document.getElementById("anexoList"); box.innerHTML=""; state.images.forEach(function(a){box.appendChild(anexoRow(a));});}
+
+  function addFiles(files){
+    Array.prototype.forEach.call(files,function(f){
+      var isText=/^text\//.test(f.type)||/\.(txt|md|json|csv|log|ya?ml|py|js|ts|tsx|jsx|html|css|java|go|rs|sql|sh|ps1)$/i.test(f.name);
+      var isImg=/^image\//.test(f.type);
+      var rec={id:uid(),name:f.name,type:f.type,size:f.size,path:"",text:null,base64:null,includeText:false,includeBase64:false};
+      if(isText){f.text().then(function(tx){rec.text=tx; renderAnexoList(); render(); persist();}).catch(function(){});}
+      if(isImg&&f.size<2*1024*1024){var rd=new FileReader(); rd.onload=function(){rec.base64=rd.result; renderAnexoList(); render(); persist();}; rd.readAsDataURL(f);}
+      state.images.push(rec);
+    });
+    renderAnexoList(); render(); persist();
+  }
+
+  function fieldBlock(key){
+    var v=state[key];
+    if(key==="agents"){
+      if(!state.agents.length)return "";
+      return state.agents.map(function(a,i){var p=[]; p.push("Agente "+(i+1)+(a.role?": "+a.role:"")); if(a.provider||a.model)p.push("modelo: "+[a.provider,a.model].filter(Boolean).join(" / ")); if(a.task)p.push("tarefa: "+a.task); if(a.deps)p.push("depende de: "+a.deps); return p.join(" | ");}).join("\n");
+    }
+    if(key==="links"){if(!state.links.length)return ""; return state.links.map(function(l){return (l.label?l.label+": ":"")+(l.url||"");}).join("\n");}
+    if(key==="images"){
+      if(!state.images.length)return "";
+      return state.images.map(function(a){var head="[ARQUIVO] "+(a.path||a.name||"")+(a.type?" ("+a.type+")":""); var body=""; if(a.includeText&&a.text!=null)body+="\n"+a.text; if(a.includeBase64&&a.base64)body+="\n[imagem embutida em base64, contida no arquivo]"; return head+body;}).join("\n\n");
+    }
+    if(key==="skills"){return state.skills.join(", ");}
+    if(key==="functions"){if(!v)return ""; return v.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){return "- "+x;}).join("\n");}
+    return typeof v==="string"?v.trim():"";
+  }
+
+  function buildMarkdown(){
+    var tech=TECHNIQUES[state.technique]||TECHNIQUES.free; var order=tech.order; var primary=[]; var rest=[];
+    if(order==="*"){primary=FIELD_ORDER.slice();}
+    else {order.forEach(function(k){if(primary.indexOf(k)<0)primary.push(k);}); FIELD_ORDER.forEach(function(k){if(primary.indexOf(k)<0&&rest.indexOf(k)<0)rest.push(k);});}
+    var out=[]; if(state.title&&state.title.trim())out.push("# "+state.title.trim());
+    var isTags=state.technique==="tags";
+    function pushField(k){var body=fieldBlock(k); if(!body)return; var label=(FIELD_LABEL[k]&&(FIELD_LABEL[k][state.lang]||FIELD_LABEL[k].pt))||k; if(isTags)out.push("<"+k+">\n"+body+"\n</"+k+">"); else out.push("## "+label+"\n\n"+body);}
+    primary.forEach(pushField);
+    var tt=TASK_TYPES[state.taskType];
+    if(tt&&tt.fields){var parts=[]; tt.fields.forEach(function(f){var v=(state.taskFields||{})[f.key]||""; if(v.trim())parts.push("### "+(f[state.lang]||f.pt)+"\n\n"+v.trim());}); if(parts.length){var head=tt[state.lang]||tt.pt; out.push("## "+head+(state.lang==="en"?" details":" detalhes")+"\n\n"+parts.join("\n\n"));}}
+    rest.forEach(pushField);
+    return out.join("\n\n");
+  }
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function inline(s){
+    s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
+    s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+    s=s.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+    s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+    return s;
+  }
+  function mdToHtml(md){
+    var lines=esc(md).split("\n"), html=[], inCode=false, codeBuf=[], listType=null;
+    for(var i=0;i<lines.length;i++){
+      var ln=lines[i];
+      if(/^```/.test(ln)){ if(inCode){html.push("<pre><code>"+codeBuf.join("\n")+"</code></pre>"); codeBuf=[]; inCode=false;} else inCode=true; continue; }
+      if(inCode){codeBuf.push(ln); continue;}
+      var h=ln.match(/^(#{1,4})\s+(.*)$/);
+      if(h){ if(listType){html.push("</"+listType+">"); listType=null;} var lvl=h[1].length; html.push("<h"+lvl+">"+inline(h[2])+"</h"+lvl+">"); continue; }
+      if(/^\s*[-*]\s+/.test(ln)){ if(listType!=="ul"){ if(listType)html.push("</"+listType+">"); html.push("<ul>"); listType="ul";} html.push("<li>"+inline(ln.replace(/^\s*[-*]\s+/,""))+"</li>"); continue; }
+      if(/^\s*\d+\.\s+/.test(ln)){ if(listType!=="ol"){ if(listType)html.push("</"+listType+">"); html.push("<ol>"); listType="ol";} html.push("<li>"+inline(ln.replace(/^\s*\d+\.\s+/,""))+"</li>"); continue; }
+      if(/^&gt;\s?/.test(ln)){ if(listType){html.push("</"+listType+">"); listType=null;} html.push("<blockquote>"+inline(ln.replace(/^&gt;\s?/,""))+"</blockquote>"); continue; }
+      if(ln.trim()===""){ if(listType){html.push("</"+listType+">"); listType=null;} continue; }
+      if(listType){html.push("</"+listType+">"); listType=null;}
+      html.push("<p>"+inline(ln)+"</p>");
+    }
+    if(inCode)html.push("<pre><code>"+codeBuf.join("\n")+"</code></pre>");
+    if(listType)html.push("</"+listType+">");
+    return html.join("\n");
+  }
+
+  function render(){
+    var md=buildMarkdown(); var box=document.getElementById("preview");
+    if(!md){ box.className="prev-box "+viewMode; box.innerHTML='<span class="vazio" data-i18n="prevEmpty">'+t("prevEmpty")+'</span>'; }
+    else if(viewMode==="rendered"){ box.className="prev-box rendered"; box.innerHTML=mdToHtml(md); }
+    else { box.className="prev-box raw"; box.textContent=md; }
+    var tok=Math.round(md.length/4);
+    document.getElementById("contador").textContent=tok+" "+t("tok");
+    document.getElementById("viewRendered").setAttribute("aria-pressed",viewMode==="rendered"?"true":"false");
+    document.getElementById("viewRaw").setAttribute("aria-pressed",viewMode==="raw"?"true":"false");
+  }
+
+  function toast(msg){var box=document.getElementById("toasts"); var el=document.createElement("div"); el.className="toast"; el.textContent=msg; box.appendChild(el); requestAnimationFrame(function(){el.classList.add("show");}); setTimeout(function(){el.classList.remove("show"); setTimeout(function(){el.remove();},220);},1800);}
+
+  function currentDraftName(){var d=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(d)return d.name; return t("draftNew")+" "+(drafts.length+1);}
+  function saveDraft(){var now=new Date().toISOString(); var name=currentDraftName(); if(activeDraftId){var d=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(d){d.state=JSON.parse(JSON.stringify(state)); d.updated=now;}} else {activeDraftId=uid(); drafts.push({id:activeDraftId,name:name,updated:now,state:JSON.parse(JSON.stringify(state))});} persist(); renderDraftList(); toast(t("saved"));}
+  function clearAll(){if(!confirm(t("confirmClear")))return; state=defaultState(); activeDraftId=null; drafts=[]; persist(); hydrateForm(); renderAll(); toast(t("cleared"));}
+
+  function hydrateForm(){document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); if(state[k]!=null)el.value=state[k];}); renderAgentList(); renderLinkList(); renderAnexoList(); renderSkillList(); renderTaskFields();}
+  function renderAll(){applyTheme(); applyLang(); renderAgentList(); renderLinkList(); renderAnexoList(); render();}
+
+  function copyPrompt(){var md=buildMarkdown(); if(!md){toast(t("prevEmpty")); return;} if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast(t("copied"));},function(){fallbackCopy(md);});} else fallbackCopy(md);}
+  function fallbackCopy(md){var ta=document.createElement("textarea"); ta.value=md; ta.style.position="fixed"; ta.style.left="-9999px"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast(t("copied"));}catch(e){} ta.remove();}
+  function download(){var md=buildMarkdown(); if(!md){toast(t("prevEmpty")); return;} var blob=new Blob([md],{type:"text/markdown;charset=utf-8"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download=(state.title?state.title.replace(/[^a-z0-9]+/gi,"-").toLowerCase():"prompt")+".md"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400); toast(t("downloaded"));}
+
+  function renderDraftList(){
+    var box=document.getElementById("draftList"); box.innerHTML="";
+    if(drafts.length===0){var e=document.createElement("span"); e.className="hint"; e.textContent=t("noDrafts"); box.appendChild(e); return;}
+    drafts.slice().sort(function(a,b){return (b.updated||"")<(a.updated||"")?-1:1;}).forEach(function(d){
+      var row=document.createElement("div"); row.className="draft";
+      var info=document.createElement("div"); info.className="info";
+      var b=document.createElement("b"); b.textContent=d.name;
+      var s=document.createElement("span"); var tt=TASK_TYPES[d.state&&d.state.taskType]; s.textContent=(tt?(tt[state.lang]||tt.pt):"")+" · "+new Date(d.updated).toLocaleString(state.lang==="en"?"en-US":"pt-BR");
+      info.appendChild(b); info.appendChild(s);
+      var ac=document.createElement("div"); ac.className="acoes";
+      var open=document.createElement("button"); open.type="button"; open.textContent=t("load"); open.addEventListener("click",function(){activeDraftId=d.id; state=Object.assign(defaultState(),d.state); if(!state.taskFields)state.taskFields={}; persist(); hydrateForm(); renderAll(); closeModals();});
+      var dup=document.createElement("button"); dup.type="button"; dup.textContent=t("dup"); dup.addEventListener("click",function(){var nd=JSON.parse(JSON.stringify(d)); nd.id=uid(); nd.name=d.name+" (cópia)"; nd.updated=new Date().toISOString(); drafts.push(nd); persist(); renderDraftList();});
+      var del=document.createElement("button"); del.type="button"; del.textContent=t("del"); del.addEventListener("click",function(){drafts=drafts.filter(function(x){return x.id!==d.id;}); if(activeDraftId===d.id){activeDraftId=null;} persist(); renderDraftList();});
+      ac.appendChild(open); ac.appendChild(dup); ac.appendChild(del);
+      row.appendChild(info); row.appendChild(ac); box.appendChild(row);
+    });
+  }
+
+  function renderTplGrid(){
+    var g=document.getElementById("tplGrid"); g.innerHTML="";
+    TEMPLATES.forEach(function(tp){
+      var b=document.createElement("button"); b.className="tpl"; b.type="button";
+      var bb=document.createElement("b"); bb.textContent=tp.title[state.lang]||tp.title.pt;
+      var sp=document.createElement("span"); sp.textContent=tp.desc[state.lang]||tp.desc.pt;
+      b.appendChild(bb); b.appendChild(sp);
+      b.addEventListener("click",function(){
+        state.taskType=tp.taskType; state.technique=tp.technique; state.title=tp.title[state.lang]||tp.title.pt;
+        Object.keys(tp.patch||{}).forEach(function(k){state[k]=tp.patch[k];});
+        state.taskFields=Object.assign({},tp.taskFields||{});
+        persist(); hydrateForm(); renderAll(); closeModals(); toast(t("applyTpl"));
+      });
+      g.appendChild(b);
+    });
+  }
+
+  function openModal(id){closeModals(); var m=document.getElementById(id); m.classList.add("ativo"); m.querySelector(".fechar").focus();}
+  function closeModals(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("ativo");});}
+
+  function exportJson(){var blob=new Blob([JSON.stringify({version:2,drafts:drafts,activeId:activeDraftId,state:state},null,2)],{type:"application/json"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download="pbuilder.json"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400); toast(t("exported"));}
+  function importJson(file){var rd=new FileReader(); rd.onload=function(){try{var d=JSON.parse(rd.result); if(Array.isArray(d.drafts)){drafts=d.drafts.concat(drafts);} if(d.state){state=Object.assign(defaultState(),d.state); activeDraftId=d.activeId||null;} persist(); hydrateForm(); renderAll(); renderDraftList(); toast(t("imported"));}catch(e){}}; rd.readAsText(file);}
+
+  function bind(){
+    document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); el.addEventListener("input",function(){state[k]=el.value; render(); persist();}); el.addEventListener("change",function(){state[k]=el.value; render(); persist();});});
+    document.getElementById("technique").addEventListener("change",function(e){state.technique=e.target.value; render(); persist();});
+    document.getElementById("taskType").addEventListener("change",function(e){state.taskType=e.target.value; var tt=TASK_TYPES[state.taskType]; if(tt&&tt.technique)state.technique=tt.technique; renderTechniqueSelect(); renderTaskFields(); render(); persist();});
+    document.getElementById("langToggle").addEventListener("click",function(){state.lang=state.lang==="en"?"pt":"en"; applyLang(); render(); persist();});
+    document.getElementById("btnSave").addEventListener("click",saveDraft);
+    document.getElementById("btnThemes").addEventListener("click",function(){renderThemeGrid(); openModal("themeModal");});
+    document.getElementById("btnLibrary").addEventListener("click",function(){renderDraftList(); openModal("libModal");});
+    document.getElementById("btnTemplates").addEventListener("click",function(){renderTplGrid(); openModal("tplModal");});
+    document.getElementById("btnCopy").addEventListener("click",copyPrompt);
+    document.getElementById("btnDownload").addEventListener("click",download);
+    document.getElementById("viewRendered").addEventListener("click",function(){viewMode="rendered"; render();});
+    document.getElementById("viewRaw").addEventListener("click",function(){viewMode="raw"; render();});
+    document.getElementById("addAgent").addEventListener("click",function(){state.agents.push({id:uid(),role:"",provider:"",model:"",task:"",deps:""}); renderAgentList(); render(); persist();});
+    document.getElementById("addLink").addEventListener("click",function(){state.links.push({id:uid(),label:"",url:""}); renderLinkList(); render(); persist();});
+    document.getElementById("addSkill").addEventListener("click",function(){var inp=document.getElementById("skillFree"); var name=inp.value.trim(); if(name&&state.skills.indexOf(name)<0){state.skills.push(name); inp.value=""; renderSkillList(); render(); persist();}});
+    document.getElementById("skillFree").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault(); document.getElementById("addSkill").click();}});
+    var fileInput=document.getElementById("fileInput");
+    document.getElementById("pickFiles").addEventListener("click",function(e){e.stopPropagation(); fileInput.click();});
+    fileInput.addEventListener("change",function(){if(fileInput.files.length)addFiles(fileInput.files); fileInput.value="";});
+    var drop=document.getElementById("drop");
+    ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault(); drop.classList.add("ativo");});});
+    ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault(); drop.classList.remove("ativo");});});
+    drop.addEventListener("drop",function(e){if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+    var overlay=document.getElementById("overlay");
+    window.addEventListener("dragenter",function(e){if(e.dataTransfer&&Array.prototype.indexOf.call(e.dataTransfer.types||[],"Files")>=0)overlay.classList.add("ativo");});
+    window.addEventListener("dragover",function(e){e.preventDefault();});
+    window.addEventListener("drop",function(e){e.preventDefault(); overlay.classList.remove("ativo");});
+    document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",closeModals);});
+    document.querySelectorAll(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)closeModals();});});
+    document.getElementById("btnClearAll").addEventListener("click",clearAll);
+    document.getElementById("btnExportJson").addEventListener("click",exportJson);
+    document.getElementById("btnImportJson").addEventListener("click",function(){document.getElementById("importFile").click();});
+    document.getElementById("importFile").addEventListener("change",function(){if(this.files[0])importJson(this.files[0]); this.value="";});
+    document.addEventListener("keydown",function(e){
+      var mod=e.ctrlKey||e.metaKey;
+      if(mod&&e.key.toLowerCase()==="s"){e.preventDefault(); saveDraft();}
+      if(mod&&e.shiftKey&&e.key.toLowerCase()==="c"){e.preventDefault(); copyPrompt();}
+      if(e.key==="Escape")closeModals();
+    });
+  }
+
+  loadStore(); bind(); hydrateForm(); renderAll(); renderDraftList(); renderTplGrid();
+})();
+</script>
+</body>
+</html>
