@@ -100,6 +100,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
 .prev-box.rendered pre{background:var(--bg);padding:var(--s-3);border-radius:var(--r-1);overflow:auto;margin:0 0 var(--s-3)}
 .prev-box.rendered pre code{background:none;padding:0}
 .prev-box.rendered blockquote{border-left:2px solid var(--line-strong);padding-left:var(--s-3);color:var(--muted);margin:0 0 var(--s-3)}
+.prev-box.rendered img{max-width:100%;margin:0 0 var(--s-3);border-radius:var(--r-1)}
 .prev-box.rendered a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
 .prev-box.rendered .vazio{color:var(--muted)}
 .prev-box.raw{white-space:pre-wrap;word-break:break-word}
@@ -181,6 +182,18 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
             <label data-i18n="taskDetails">Detalhes específicos desta entrega</label>
             <div class="lista" id="taskFields"></div>
           </div>
+        </div>
+      </details>
+
+      <details class="bloco">
+        <summary><span data-i18n="secQuality">Camada de qualidade</span><span class="ind" aria-hidden="true">+</span></summary>
+        <div class="corpo">
+          <label class="toggle"><input type="checkbox" data-quality="golden"><span data-i18n="qGolden">Precisão e clareza</span></label>
+          <label class="toggle"><input type="checkbox" data-quality="acceptance"><span data-i18n="qAcceptance">Critério de pronto</span></label>
+          <label class="toggle"><input type="checkbox" data-quality="grounding"><span data-i18n="qGrounding">Sem invenção</span></label>
+          <label class="toggle"><input type="checkbox" data-quality="format"><span data-i18n="qFormat">Formato de saída</span></label>
+          <label class="toggle"><input type="checkbox" data-quality="clarify"><span data-i18n="qClarify">Contexto insuficiente</span></label>
+          <span class="hint" data-i18n="qHint">Regras adicionadas automaticamente ao final do prompt.</span>
         </div>
       </details>
 
@@ -352,7 +365,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       secLinks:"Links e referências",addLink:"Adicionar link",linkLabel:"Rótulo",linkUrl:"URL",
       secImages:"Imagens, pastas e documentos",drop:"Arraste arquivos aqui ou clique para escolher. O caminho absoluto precisa ser colado.",pickFiles:"Escolher arquivos",dropOverlay:"Solte para anexar",anexoPath:"Caminho no PC",pathPh:"C:\\Users\\voce\\arquivo",anexoIncludeText:"Incluir conteúdo de texto",anexoIncludeB64:"Embutir imagem em base64",attachCount:"anexos",
       secSkills:"Skills",skillFree:"Adicionar skill pelo nome",skillFreePh:"Nome da skill",add:"Adicionar",noSkills:"Nenhuma skill. Adicione pelo nome.",
-      secOut:"Restrições e formato de saída",constraints:"Restrições e o que não fazer",constraintsPh:"Limites e o que evitar.",outputFormat:"Formato de saída",outputFormatPh:"Ex.: Markdown com seções.",examples:"Exemplos few-shot",examplesPh:"Entrada e saída esperadas.",
+      secQuality:"Camada de qualidade",qHint:"Regras adicionadas automaticamente ao final do prompt.",qGolden:"Precisão e clareza",qAcceptance:"Critério de pronto",qGrounding:"Sem invenção",qFormat:"Formato de saída",qClarify:"Contexto insuficiente",qTitle:"Padrões de qualidade",qGoldenText:"Responda com precisão e clareza. Vá direto ao ponto. Se algo estiver ambíguo, declare a premissa antes de agir.",qAcceptanceText:"Antes de entregar, confira o resultado contra o critério de pronto. Se não puder verificar, diga o que ficou sem verificação.",qGroundingText:"Não invente fatos, números, nomes ou fontes. Se não houver evidência, diga que não há. Cite a fonte ao usar informação externa.",qFormatText:"Siga rigorosamente o formato de saída pedido. Não acrescente seções que não foram solicitadas.",qClarifyText:"Se faltar contexto essencial para escolher entre caminhos diferentes, pergunte antes de agir.",secOut:"Restrições e formato de saída",constraints:"Restrições e o que não fazer",constraintsPh:"Limites e o que evitar.",outputFormat:"Formato de saída",outputFormatPh:"Ex.: Markdown com seções.",examples:"Exemplos few-shot",examplesPh:"Entrada e saída esperadas.",
       prevAria:"Prévia do prompt",rendered:"Renderizado",raw:"Fonte",copy:"Copiar",download:"Baixar .md",prevEmpty:"A prévia aparece aqui. Preencha os blocos ao lado.",
       footer:"Tudo roda no seu navegador. Nada é enviado. Os rascunhos ficam neste dispositivo.",tok:"tokens",copied:"Prompt copiado.",downloaded:"Arquivo baixado.",saved:"Rascunho salvo.",cleared:"Tudo limpo.",confirmClear:"Limpar tudo?",draftNew:"Novo rascunho",noDrafts:"Nenhum prompt salvo ainda.",load:"Abrir",dup:"Duplicar",del:"Excluir",exportJson:"Exportar JSON",importJson:"Importar JSON",clearAll:"Limpar tudo",exported:"JSON exportado.",imported:"JSON importado.",applyTpl:"Usar template",themeApplied:"Tema aplicado."
     },
@@ -369,7 +382,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       secLinks:"Links and references",addLink:"Add link",linkLabel:"Label",linkUrl:"URL",
       secImages:"Images, folders and documents",drop:"Drag files here or click to choose. The absolute path must be pasted.",pickFiles:"Choose files",dropOverlay:"Drop to attach",anexoPath:"Path on PC",pathPh:"C:\\Users\\you\\file",anexoIncludeText:"Include text content",anexoIncludeB64:"Embed image as base64",attachCount:"attachments",
       secSkills:"Skills",skillFree:"Add skill by name",skillFreePh:"Skill name",add:"Add",noSkills:"No skills. Add one by name.",
-      secOut:"Constraints and output format",constraints:"Constraints and what not to do",constraintsPh:"Limits and what to avoid.",outputFormat:"Output format",outputFormatPh:"E.g. Markdown with sections.",examples:"Few-shot examples",examplesPh:"Expected input and output.",
+      secQuality:"Quality layer",qHint:"Rules added automatically at the end of the prompt.",qGolden:"Accuracy and clarity",qAcceptance:"Done criteria",qGrounding:"No fabrication",qFormat:"Output format",qClarify:"Insufficient context",qTitle:"Quality standards",qGoldenText:"Answer with accuracy and clarity. Go straight to the point. If something is ambiguous, state the assumption before acting.",qAcceptanceText:"Before delivering, check the result against the done criteria. If you cannot verify it, say what stayed unverified.",qGroundingText:"Do not invent facts, numbers, names or sources. If there is no evidence, say so. Cite the source when using external information.",qFormatText:"Follow the requested output format strictly. Do not add sections that were not requested.",qClarifyText:"If essential context is missing to choose between different paths, ask before acting.",secOut:"Constraints and output format",constraints:"Constraints and what not to do",constraintsPh:"Limits and what to avoid.",outputFormat:"Output format",outputFormatPh:"E.g. Markdown with sections.",examples:"Few-shot examples",examplesPh:"Expected input and output.",
       prevAria:"Prompt preview",rendered:"Rendered",raw:"Source",copy:"Copy",download:"Download .md",prevEmpty:"The preview shows up here. Fill in the blocks on the left.",
       footer:"Everything runs in your browser. Nothing is sent. Drafts stay on this device.",tok:"tokens",copied:"Prompt copied.",downloaded:"File downloaded.",saved:"Draft saved.",cleared:"All cleared.",confirmClear:"Clear everything?",draftNew:"New draft",noDrafts:"No saved prompts yet.",load:"Open",dup:"Duplicate",del:"Delete",exportJson:"Export JSON",importJson:"Import JSON",clearAll:"Clear all",exported:"JSON exported.",imported:"JSON imported.",applyTpl:"Use template",themeApplied:"Theme applied."
     }
@@ -670,7 +683,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   var FIELD_ORDER=["prePrompt","role","functions","objective","task","stack","framework","language","architecture","deliverables","models","agents","skills","links","images","style","tone","audience","examples","constraints","outputFormat"];
   var FIELD_LABEL={prePrompt:{pt:"Pré-prompt",en:"Pre-prompt"},role:{pt:"Papel",en:"Role"},functions:{pt:"Funções",en:"Functions"},objective:{pt:"Objetivo",en:"Objective"},task:{pt:"Tarefa",en:"Task"},stack:{pt:"Stack",en:"Stack"},framework:{pt:"Framework",en:"Framework"},language:{pt:"Linguagem",en:"Language"},architecture:{pt:"Arquitetura",en:"Architecture"},deliverables:{pt:"Entregáveis",en:"Deliverables"},models:{pt:"Modelos e providers",en:"Models and providers"},agents:{pt:"Equipe de subagentes",en:"Subagent team"},skills:{pt:"Skills",en:"Skills"},links:{pt:"Links",en:"Links"},images:{pt:"Anexos",en:"Attachments"},style:{pt:"Estilo",en:"Style"},tone:{pt:"Tom",en:"Tone"},audience:{pt:"Público",en:"Audience"},examples:{pt:"Exemplos",en:"Examples"},constraints:{pt:"Restrições",en:"Constraints"},outputFormat:{pt:"Formato de saída",en:"Output format"}};
 
-  function defaultState(){return {lang:"pt",theme:"mono",technique:"costar",taskType:"site",title:"",prePrompt:"",objective:"",task:"",role:"",functions:"",style:"",tone:"",audience:"",models:"",stack:"",framework:"",language:"",architecture:"",deliverables:"",constraints:"",outputFormat:"",examples:"",agents:[],links:[],images:[],skills:[],taskFields:{}};}
+  function defaultState(){return {lang:"pt",theme:"mono",technique:"costar",taskType:"site",title:"",quality:{golden:true,acceptance:true,grounding:true,format:true,clarify:true},prePrompt:"",objective:"",task:"",role:"",functions:"",style:"",tone:"",audience:"",models:"",stack:"",framework:"",language:"",architecture:"",deliverables:"",constraints:"",outputFormat:"",examples:"",agents:[],links:[],images:[],skills:[],taskFields:{}};}
 
   var state=defaultState();
   var drafts=[];
@@ -778,8 +791,8 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     var inP=document.createElement("input"); inP.type="text"; inP.value=a.path||""; inP.setAttribute("aria-label",t("anexoPath")); inP.placeholder=t("pathPh");
     inP.addEventListener("input",function(){a.path=inP.value; render(); persist();}); pathC.appendChild(labP); pathC.appendChild(inP);
     wrap.appendChild(cab); wrap.appendChild(pathC);
-    if(a.text!=null){var tg=document.createElement("label"); tg.className="toggle"; var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!a.includeText; cb.addEventListener("change",function(){a.includeText=cb.checked; render(); persist();}); var sp=document.createElement("span"); sp.textContent=t("anexoIncludeText"); tg.appendChild(cb); tg.appendChild(sp); wrap.appendChild(tg);}
-    if(a.base64){var tg2=document.createElement("label"); tg2.className="toggle"; var cb2=document.createElement("input"); cb2.type="checkbox"; cb2.checked=!!a.includeBase64; cb2.addEventListener("change",function(){a.includeBase64=cb2.checked; render(); persist();}); var sp2=document.createElement("span"); sp2.textContent=t("anexoIncludeB64"); tg2.appendChild(cb2); tg2.appendChild(sp2); wrap.appendChild(tg2);}
+    if(a.text!=null){var tg=document.createElement("label"); tg.className="toggle"; var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!a.includeText; cb.setAttribute("aria-label",t("anexoIncludeText")); cb.addEventListener("change",function(){a.includeText=cb.checked; render(); persist();}); var sp=document.createElement("span"); sp.textContent=t("anexoIncludeText"); tg.appendChild(cb); tg.appendChild(sp); wrap.appendChild(tg);}
+    if(a.base64){var tg2=document.createElement("label"); tg2.className="toggle"; var cb2=document.createElement("input"); cb2.type="checkbox"; cb2.checked=!!a.includeBase64; cb2.setAttribute("aria-label",t("anexoIncludeB64")); cb2.addEventListener("change",function(){a.includeBase64=cb2.checked; render(); persist();}); var sp2=document.createElement("span"); sp2.textContent=t("anexoIncludeB64"); tg2.appendChild(cb2); tg2.appendChild(sp2); wrap.appendChild(tg2);}
     var rem=document.createElement("button"); rem.className="rem"; rem.type="button"; rem.textContent="×"; rem.style.alignSelf="flex-start"; rem.setAttribute("aria-label",state.lang==="en"?"Remove attachment":"Remover anexo");
     rem.addEventListener("click",function(){state.images=state.images.filter(function(x){return x!==a;}); renderAnexoList(); render(); persist();});
     wrap.appendChild(rem); return wrap;
@@ -807,7 +820,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     if(key==="links"){if(!state.links.length)return ""; return state.links.map(function(l){return (l.label?l.label+": ":"")+(l.url||"");}).join("\n");}
     if(key==="images"){
       if(!state.images.length)return "";
-      return state.images.map(function(a){var head="[ARQUIVO] "+(a.path||a.name||"")+(a.type?" ("+a.type+")":""); var body=""; if(a.includeText&&a.text!=null)body+="\n"+a.text; if(a.includeBase64&&a.base64)body+="\n[imagem embutida em base64, contida no arquivo]"; return head+body;}).join("\n\n");
+      return state.images.map(function(a){var head="[ARQUIVO] "+(a.path||a.name||"")+(a.type?" ("+a.type+")":""); var body=""; if(a.includeText&&a.text!=null)body+="\n"+a.text; if(a.includeBase64&&a.base64)body+="\n!["+(a.name||"imagem")+"]("+a.base64+")"; return head+body;}).join("\n\n");
     }
     if(key==="skills"){return state.skills.join(", ");}
     if(key==="functions"){if(!v)return ""; return v.split("\n").map(function(x){return x.trim();}).filter(Boolean).map(function(x){return "- "+x;}).join("\n");}
@@ -825,6 +838,13 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     var tt=TASK_TYPES[state.taskType];
     if(tt&&tt.fields){var parts=[]; tt.fields.forEach(function(f){var v=(state.taskFields||{})[f.key]||""; if(v.trim())parts.push("### "+(f[state.lang]||f.pt)+"\n\n"+v.trim());}); if(parts.length){var head=tt[state.lang]||tt.pt; out.push("## "+head+(state.lang==="en"?" details":" detalhes")+"\n\n"+parts.join("\n\n"));}}
     rest.forEach(pushField);
+    var q=state.quality||{}; var qr=[];
+    if(q.golden)qr.push(t("qGoldenText"));
+    if(q.acceptance)qr.push(t("qAcceptanceText"));
+    if(q.grounding)qr.push(t("qGroundingText"));
+    if(q.format)qr.push(t("qFormatText"));
+    if(q.clarify)qr.push(t("qClarifyText"));
+    if(qr.length)out.push("## "+t("qTitle")+"\n\n"+qr.map(function(x){return "- "+x;}).join("\n"));
     return out.join("\n\n");
   }
 
@@ -833,6 +853,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     s=s.replace(/`([^`]+)`/g,"<code>$1</code>");
     s=s.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
     s=s.replace(/\*([^*]+)\*/g,"<em>$1</em>");
+    s=s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1">');
     s=s.replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
     return s;
   }
@@ -873,7 +894,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   function saveDraft(){var now=new Date().toISOString(); var name=currentDraftName(); if(activeDraftId){var d=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(d){d.state=JSON.parse(JSON.stringify(state)); d.updated=now;}} else {activeDraftId=uid(); drafts.push({id:activeDraftId,name:name,updated:now,state:JSON.parse(JSON.stringify(state))});} persist(); renderDraftList(); toast(t("saved"));}
   function clearAll(){if(!confirm(t("confirmClear")))return; state=defaultState(); activeDraftId=null; drafts=[]; persist(); hydrateForm(); renderAll(); toast(t("cleared"));}
 
-  function hydrateForm(){document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); if(state[k]!=null)el.value=state[k];}); renderAgentList(); renderLinkList(); renderAnexoList(); renderSkillList(); renderTaskFields();}
+  function hydrateForm(){document.querySelectorAll("[data-quality]").forEach(function(cb){cb.checked=!!(state.quality&&state.quality[cb.getAttribute("data-quality")]);}); document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); if(state[k]!=null)el.value=state[k];}); renderAgentList(); renderLinkList(); renderAnexoList(); renderSkillList(); renderTaskFields();}
   function renderAll(){applyTheme(); applyLang(); renderAgentList(); renderLinkList(); renderAnexoList(); render();}
 
   function copyPrompt(){var md=buildMarkdown(); if(!md){toast(t("prevEmpty")); return;} if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast(t("copied"));},function(){fallbackCopy(md);});} else fallbackCopy(md);}
@@ -922,6 +943,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   function importJson(file){var rd=new FileReader(); rd.onload=function(){try{var d=JSON.parse(rd.result); if(Array.isArray(d.drafts)){drafts=d.drafts.concat(drafts);} if(d.state){state=Object.assign(defaultState(),d.state); activeDraftId=d.activeId||null;} persist(); hydrateForm(); renderAll(); renderDraftList(); toast(t("imported"));}catch(e){}}; rd.readAsText(file);}
 
   function bind(){
+    document.querySelectorAll("[data-quality]").forEach(function(cb){cb.addEventListener("change",function(){if(!state.quality)state.quality={}; state.quality[cb.getAttribute("data-quality")]=cb.checked; render(); persist();});});
     document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); el.addEventListener("input",function(){state[k]=el.value; render(); persist();}); el.addEventListener("change",function(){state[k]=el.value; render(); persist();});});
     document.getElementById("technique").addEventListener("change",function(e){state.technique=e.target.value; render(); persist();});
     document.getElementById("taskType").addEventListener("change",function(e){state.taskType=e.target.value; var tt=TASK_TYPES[state.taskType]; if(tt&&tt.technique)state.technique=tt.technique; renderTechniqueSelect(); renderTaskFields(); render(); persist();});
