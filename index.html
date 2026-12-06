@@ -145,6 +145,18 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
 .draft .acoes{display:flex;gap:var(--s-1)}
 .draft .acoes button{font-size:var(--fs-1);padding:8px 10px;min-height:44px;border-radius:var(--r-1);color:var(--muted)}
 .draft .acoes button:hover{color:var(--fg);background:var(--bg-3)}
+.scorewrap{font-size:var(--fs-1);color:var(--muted);display:flex;flex-direction:column;gap:var(--s-2)}
+.scorebar{height:6px;background:var(--bg-3);border-radius:999px;overflow:hidden}
+.scorebar i{display:block;height:100%;background:var(--fg);width:0%}
+.lintlist{margin-left:var(--s-4);font-size:var(--fs-1);color:var(--muted)}
+.floatcopy{display:none;position:fixed;right:16px;bottom:16px;z-index:70;background:var(--fg);color:var(--bg);font-size:var(--fs-1);padding:14px 18px;border-radius:999px;min-height:48px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+body.focus-mode .col-form{display:none}
+body.focus-mode .layout{grid-template-columns:1fr}
+@media (max-width:1024px){.floatcopy{display:inline-flex;align-items:center}}
+.exp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:var(--s-2)}
+.verrow{display:flex;gap:var(--s-2);align-items:center;padding:var(--s-2) 0;border-bottom:1px solid var(--line)}
+.verrow .info{flex:1;font-size:var(--fs-1)}
+#byokOut{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:var(--r-1);padding:var(--s-3);font-size:var(--fs-1);max-height:300px;overflow:auto}
 .rodape{max-width:var(--measure);margin-top:var(--s-7);font-size:var(--fs-1);color:var(--muted)}
 .nav-bar{flex-wrap:wrap;justify-content:center}
 .nav-btn:disabled{opacity:.35;cursor:default}
@@ -168,7 +180,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   <button class="nav-btn" id="btnTemplates" type="button" data-i18n="templates">Templates</button>
   <button class="nav-btn" id="langToggle" type="button" aria-pressed="false">EN</button>
   <span class="sep" aria-hidden="true"></span>
-  <button class="nav-btn" id="btnUndo" type="button" data-i18n-aria="undo" aria-label="Desfazer" disabled>↶</button><button class="nav-btn" id="btnRedo" type="button" data-i18n-aria="redo" aria-label="Refazer" disabled>↷</button><button class="nav-btn" id="btnShare" type="button" data-i18n="share">Compartilhar</button><button class="nav-btn" id="btnSave" type="button" data-i18n="save">Salvar</button>
+  <button class="nav-btn" id="btnUndo" type="button" data-i18n-aria="undo" aria-label="Desfazer" disabled>↶</button><button class="nav-btn" id="btnRedo" type="button" data-i18n-aria="redo" aria-label="Refazer" disabled>↷</button><button class="nav-btn" id="btnShare" type="button" data-i18n="share">Compartilhar</button><button class="nav-btn" id="btnExport" type="button" data-i18n="export">Exportar</button><button class="nav-btn" id="btnTest" type="button" data-i18n="test">Testar</button><button class="nav-btn" id="btnSave" type="button" data-i18n="save">Salvar</button>
 </nav>
 
 <main id="construtor">
@@ -216,7 +228,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
           <label class="toggle"><input type="checkbox" data-quality="grounding"><span data-i18n="qGrounding">Sem invenção</span></label>
           <label class="toggle"><input type="checkbox" data-quality="format"><span data-i18n="qFormat">Formato de saída</span></label>
           <label class="toggle"><input type="checkbox" data-quality="clarify"><span data-i18n="qClarify">Contexto insuficiente</span></label>
-          <span class="hint" data-i18n="qHint">Regras adicionadas automaticamente ao final do prompt.</span>
+          <span class="hint" data-i18n="qHint">Regras adicionadas automaticamente ao final do prompt.</span><div id="lintBox" class="scorewrap" aria-live="polite"></div>
         </div>
       </details>
 
@@ -290,7 +302,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       <details class="bloco">
         <summary><span data-i18n="secImages">Imagens, pastas e documentos</span><span class="ind" aria-hidden="true">+</span></summary>
         <div class="corpo">
-          <div class="drop" id="drop"><span data-i18n="drop">Arraste arquivos aqui ou clique para escolher. O caminho absoluto precisa ser colado.</span> <button class="adicionar" id="pickFiles" type="button" data-i18n="pickFiles">Escolher arquivos</button></div>
+          <div class="drop" id="drop"><span data-i18n="drop">Arraste arquivos aqui ou clique para escolher. O caminho absoluto precisa ser colado.</span> <button class="adicionar" id="pickFiles" type="button" data-i18n="pickFiles">Escolher arquivos</button> <button class="adicionar" id="pickFolder" type="button" data-i18n="chooseFolder">Escolher pasta</button><input type="file" id="folderInput" webkitdirectory hidden aria-label="Escolher pasta"></div>
           <input type="file" id="fileInput" multiple hidden aria-label="Escolher arquivos">
           <div class="anexos" id="anexoList"></div>
         </div>
@@ -333,7 +345,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
         <span class="sp"></span>
         <span class="contador" id="contador">0 tokens</span>
         <span class="contador" id="savedAt" aria-live="polite"></span>
-        <button class="btn" id="btnCopy" type="button" data-i18n="copy">Copiar</button>
+        <button class="btn" id="btnFontDown" type="button" aria-label="A-">A-</button><button class="btn" id="btnFontUp" type="button" aria-label="A+">A+</button><button class="btn" id="btnFocus" type="button" aria-pressed="false" data-i18n="focus">Modo foco</button><button class="btn" id="btnCopy" type="button" data-i18n="copy">Copiar</button>
         <button class="btn btn-prim" id="btnDownload" type="button" data-i18n="download">Baixar .md</button>
       </div>
       <div class="prev-box rendered" id="preview"><span class="vazio" data-i18n="prevEmpty">A prévia aparece aqui. Preencha os blocos ao lado.</span></div>
@@ -344,7 +356,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
 </main>
 
 <div class="overlay" id="overlay" aria-hidden="true" data-i18n="dropOverlay"></div>
-<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div><button class="floatcopy" id="btnFloatCopy" type="button" data-i18n="copy">Copiar</button>
 
 <div class="modal" id="themeModal" role="dialog" aria-modal="true" aria-label="Temas" data-i18n-aria="themes">
   <div class="sheet">
@@ -379,11 +391,66 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       <button class="btn" id="btnImportJson" type="button" data-i18n="importJson">Importar JSON</button>
       <input type="file" id="importFile" accept="application/json" hidden>
     </div>
-    <button class="adicionar" id="btnClearAll" type="button" data-i18n="clearAll">Limpar tudo</button>
+    <div class="campo"><label for="importText" data-i18n="importPaste">Importar prompt colado</label><textarea id="importText"></textarea></div><button class="btn" id="btnImportText" type="button" data-i18n="importApply">Separar em blocos</button><button class="adicionar" id="btnClearAll" type="button" data-i18n="clearAll">Limpar tudo</button>
   </div>
 </div>
 
-<script src="vendor/purify.min.js"></script>
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-label="Exportar" data-i18n-aria="export">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="expModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="exports">Exportar prompt</h2>
+    <div class="exp-grid">
+      <button class="btn" id="expTxt" type="button" data-i18n="expTxt">Baixar .txt</button>
+      <button class="btn" id="expJsonState" type="button" data-i18n="expJsonState">Baixar estado .json</button>
+      <button class="btn" id="expXml" type="button" data-i18n="expXml">Baixar .xml (tags)</button>
+      <button class="btn" id="expYaml" type="button" data-i18n="expYaml">Baixar .yaml</button>
+      <button class="btn" id="expCode" type="button" data-i18n="expCode">Copiar bloco de código</button>
+      <button class="btn" id="expJsonMsg" type="button" data-i18n="expJsonMsg">Copiar JSON de mensagens</button>
+      <button class="btn" id="expCurl" type="button" data-i18n="expCurl">Copiar curl</button>
+      <button class="btn" id="expPy" type="button" data-i18n="expPy">Copiar Python</button>
+      <button class="btn" id="expJs" type="button" data-i18n="expJs">Copiar JavaScript</button>
+      <button class="btn" id="expSchema" type="button" data-i18n="expSchema">Gerar schema JSON</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="testModal" role="dialog" aria-modal="true" aria-label="Testar" data-i18n-aria="test">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="testModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="byokTitle">Testar com seu provedor</h2>
+    <span class="hint" data-i18n="byokWarn">A chave fica só neste navegador. Alguns provedores bloqueiam chamadas do navegador (CORS).</span>
+    <div class="linha">
+      <div class="campo"><label for="byokProvider" data-i18n="provider">Provedor</label>
+        <select id="byokProvider">
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Anthropic</option>
+          <option value="gemini">Gemini</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="ollama">Ollama (localhost)</option>
+        </select>
+      </div>
+      <div class="campo"><label for="byokModel">Modelo</label><input type="text" id="byokModel" placeholder="gpt-4o-mini"></div>
+    </div>
+    <div class="campo"><label for="byokKey">API key</label><input type="password" id="byokKey" autocomplete="off" placeholder="SUA_CHAVE"></div>
+    <label class="toggle"><input type="checkbox" id="byokPersist"><span data-i18n="byokPersist">Lembrar chave neste dispositivo</span></label>
+    <div class="linha">
+      <button class="btn btn-prim" id="btnByokSend" type="button" data-i18n="byokSend">Enviar</button>
+      <button class="btn" id="btnByokClear" type="button" data-i18n="byokClear">Limpar chave</button>
+      <button class="btn" id="btnByokUse" type="button" data-i18n="byokUse">Usar resposta como variável</button>
+    </div>
+    <span class="hint" id="byokMeta"></span>
+    <pre id="byokOut"></pre>
+  </div>
+</div>
+
+<div class="modal" id="verModal" role="dialog" aria-modal="true" aria-label="Versões" data-i18n-aria="versions">
+  <div class="sheet">
+    <button class="fechar" type="button" data-close="verModal" data-i18n="close">Fechar</button>
+    <h2 data-i18n="versions">Versões</h2>
+    <div id="verDiff" class="hint"></div>
+    <div id="verList"></div>
+  </div>
+</div><script src="vendor/purify.min.js"></script>
 <script src="js/pb-features.js"></script>
 <script src="js/templates-extra.js"></script>
 <script>
@@ -408,7 +475,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       secSkills:"Skills",skillFree:"Adicionar skill pelo nome",skillFreePh:"Nome da skill",add:"Adicionar",noSkills:"Nenhuma skill. Adicione pelo nome.",
       secQuality:"Camada de qualidade",qHint:"Regras adicionadas automaticamente ao final do prompt.",qGolden:"Precisão e clareza",qAcceptance:"Critério de pronto",qGrounding:"Sem invenção",qFormat:"Formato de saída",qClarify:"Contexto insuficiente",qTitle:"Padrões de qualidade",qGoldenText:"Responda com precisão e clareza. Vá direto ao ponto. Se algo estiver ambíguo, declare a premissa antes de agir.",qAcceptanceText:"Antes de entregar, confira o resultado contra o critério de pronto. Se não puder verificar, diga o que ficou sem verificação.",qGroundingText:"Não invente fatos, números, nomes ou fontes. Se não houver evidência, diga que não há. Cite a fonte ao usar informação externa.",qFormatText:"Siga rigorosamente o formato de saída pedido. Não acrescente seções que não foram solicitadas.",qClarifyText:"Se faltar contexto essencial para escolher entre caminhos diferentes, pergunte antes de agir.",secOut:"Restrições e formato de saída",constraints:"Restrições e o que não fazer",constraintsPh:"Limites e o que evitar.",outputFormat:"Formato de saída",outputFormatPh:"Ex.: Markdown com seções.",examples:"Exemplos few-shot",examplesPh:"Entrada e saída esperadas.",
       prevAria:"Prévia do prompt",rendered:"Renderizado",raw:"Fonte",copy:"Copiar",download:"Baixar .md",prevEmpty:"A prévia aparece aqui. Preencha os blocos ao lado.",
-      footer:"Tudo roda no seu navegador. Nada é enviado. Os rascunhos ficam neste dispositivo.",tok:"tokens",copied:"Prompt copiado.",downloaded:"Arquivo baixado.",saved:"Rascunho salvo.",cleared:"Tudo limpo.",confirmClear:"Limpar tudo?",draftNew:"Novo rascunho",noDrafts:"Nenhum prompt salvo ainda.",load:"Abrir",dup:"Duplicar",del:"Excluir",exportJson:"Exportar JSON",importJson:"Importar JSON",clearAll:"Limpar tudo",exported:"JSON exportado.",imported:"JSON importado.",applyTpl:"Usar template",themeApplied:"Tema aplicado.",share:"Compartilhar",undo:"Desfazer",redo:"Refazer",savedAt:"Salvo às",vars:"Variáveis",varsHint:"Use {{nome}} nos campos. Preencha aqui antes de copiar ou exportar.",noVars:"Nenhuma variável detectada.",shareLong:"Link longo. Alguns apps podem truncar.",shareCopied:"Link copiado.",shareFail:"Não foi possível gerar o link.",sharedLoaded:"Prompt compartilhado carregado.",newVersion:"Nova versão disponível. Recarregue a página.",searchPh:"Buscar por nome, título ou tag",sortRecent:"Recentes",sortName:"Nome",sortUsed:"Usados por último",fav:"Favorito",tags:"Tags",tagsPrompt:"Tags separadas por vírgula",noResults:"Nada encontrado."
+      footer:"Tudo roda no seu navegador. Nada é enviado. Os rascunhos ficam neste dispositivo.",tok:"tokens",copied:"Prompt copiado.",downloaded:"Arquivo baixado.",saved:"Rascunho salvo.",cleared:"Tudo limpo.",confirmClear:"Limpar tudo?",draftNew:"Novo rascunho",noDrafts:"Nenhum prompt salvo ainda.",load:"Abrir",dup:"Duplicar",del:"Excluir",exportJson:"Exportar JSON",importJson:"Importar JSON",clearAll:"Limpar tudo",exported:"JSON exportado.",imported:"JSON importado.",applyTpl:"Usar template",themeApplied:"Tema aplicado.",share:"Compartilhar",undo:"Desfazer",redo:"Refazer",savedAt:"Salvo às",vars:"Variáveis",varsHint:"Use {{nome}} nos campos. Preencha aqui antes de copiar ou exportar.",noVars:"Nenhuma variável detectada.",shareLong:"Link longo. Alguns apps podem truncar.",shareCopied:"Link copiado.",shareFail:"Não foi possível gerar o link.",sharedLoaded:"Prompt compartilhado carregado.",newVersion:"Nova versão disponível. Recarregue a página.",searchPh:"Buscar por nome, título ou tag",sortRecent:"Recentes",sortName:"Nome",sortUsed:"Usados por último",fav:"Favorito",tags:"Tags",tagsPrompt:"Tags separadas por vírgula",noResults:"Nada encontrado.",export:"Exportar",exports:"Exportar prompt",test:"Testar",versions:"Versões",focus:"Modo foco",importPaste:"Importar prompt colado",importApply:"Separar em blocos",imported2:"Prompt importado e separado.",score:"Pontuação",sensitiveWarn:"Possível dado sensível detectado:",lintEmpty:"Preencha objetivo, tarefa e formato de saída.",lintVague:"Termo vago detectado. Seja específico.",lintNoFormat:"Falta o formato de saída.",lintNoDone:"Falta o critério de pronto na tarefa.",byokTitle:"Testar com seu provedor",byokWarn:"A chave fica só neste navegador. Alguns provedores bloqueiam chamadas do navegador (CORS).",byokSend:"Enviar",byokClear:"Limpar chave",byokUse:"Usar resposta como variável",byokPersist:"Lembrar chave neste dispositivo",byokErr:"Falha na chamada. Verifique chave, modelo e CORS.",expTxt:"Baixar .txt",expJsonState:"Baixar estado .json",expXml:"Baixar .xml (tags)",expYaml:"Baixar .yaml",expCode:"Copiar bloco de código",expJsonMsg:"Copiar JSON de mensagens",expCurl:"Copiar curl",expPy:"Copiar Python",expJs:"Copiar JavaScript",expSchema:"Gerar schema JSON",restore:"Restaurar",diffTitle:"Diferença para a versão atual",noVersions:"Nenhuma versão salva ainda. Salve o prompt para criar a primeira.",chooseFolder:"Escolher pasta",folderAdded:"Estrutura de pasta anexada.",provider:"Provedor",chars:"caracteres",words:"palavras"
     },
     en:{
       skip:"Skip to the builder",navMain:"Main navigation",themes:"Themes",library:"Library",templates:"Templates",save:"Save",close:"Close",
@@ -425,9 +492,26 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       secSkills:"Skills",skillFree:"Add skill by name",skillFreePh:"Skill name",add:"Add",noSkills:"No skills. Add one by name.",
       secQuality:"Quality layer",qHint:"Rules added automatically at the end of the prompt.",qGolden:"Accuracy and clarity",qAcceptance:"Done criteria",qGrounding:"No fabrication",qFormat:"Output format",qClarify:"Insufficient context",qTitle:"Quality standards",qGoldenText:"Answer with accuracy and clarity. Go straight to the point. If something is ambiguous, state the assumption before acting.",qAcceptanceText:"Before delivering, check the result against the done criteria. If you cannot verify it, say what stayed unverified.",qGroundingText:"Do not invent facts, numbers, names or sources. If there is no evidence, say so. Cite the source when using external information.",qFormatText:"Follow the requested output format strictly. Do not add sections that were not requested.",qClarifyText:"If essential context is missing to choose between different paths, ask before acting.",secOut:"Constraints and output format",constraints:"Constraints and what not to do",constraintsPh:"Limits and what to avoid.",outputFormat:"Output format",outputFormatPh:"E.g. Markdown with sections.",examples:"Few-shot examples",examplesPh:"Expected input and output.",
       prevAria:"Prompt preview",rendered:"Rendered",raw:"Source",copy:"Copy",download:"Download .md",prevEmpty:"The preview shows up here. Fill in the blocks on the left.",
-      footer:"Everything runs in your browser. Nothing is sent. Drafts stay on this device.",tok:"tokens",copied:"Prompt copied.",downloaded:"File downloaded.",saved:"Draft saved.",cleared:"All cleared.",confirmClear:"Clear everything?",draftNew:"New draft",noDrafts:"No saved prompts yet.",load:"Open",dup:"Duplicate",del:"Delete",exportJson:"Export JSON",importJson:"Import JSON",clearAll:"Clear all",exported:"JSON exported.",imported:"JSON imported.",applyTpl:"Use template",themeApplied:"Theme applied.",share:"Share",undo:"Undo",redo:"Redo",savedAt:"Saved at",vars:"Variables",varsHint:"Use {{name}} in fields. Fill them here before copying or exporting.",noVars:"No variables detected.",shareLong:"Long link. Some apps may truncate it.",shareCopied:"Link copied.",shareFail:"Could not create the link.",sharedLoaded:"Shared prompt loaded.",newVersion:"New version available. Reload the page.",searchPh:"Search by name, title or tag",sortRecent:"Recent",sortName:"Name",sortUsed:"Recently used",fav:"Favorite",tags:"Tags",tagsPrompt:"Comma separated tags",noResults:"Nothing found."
-    }
-  };
+      footer:"Everything runs in your browser. Nothing is sent. Drafts stay on this device.",tok:"tokens",copied:"Prompt copied.",downloaded:"File downloaded.",saved:"Draft saved.",cleared:"All cleared.",confirmClear:"Clear everything?",draftNew:"New draft",noDrafts:"No saved prompts yet.",load:"Open",dup:"Duplicate",del:"Delete",exportJson:"Export JSON",importJson:"Import JSON",clearAll:"Clear all",exported:"JSON exported.",imported:"JSON imported.",applyTpl:"Use template",themeApplied:"Theme applied.",share:"Share",undo:"Undo",redo:"Redo",savedAt:"Saved at",vars:"Variables",varsHint:"Use {{name}} in fields. Fill them here before copying or exporting.",noVars:"No variables detected.",shareLong:"Long link. Some apps may truncate it.",shareCopied:"Link copied.",shareFail:"Could not create the link.",sharedLoaded:"Shared prompt loaded.",newVersion:"New version available. Reload the page.",searchPh:"Search by name, title or tag",sortRecent:"Recent",sortName:"Name",sortUsed:"Recently used",fav:"Favorite",tags:"Tags",tagsPrompt:"Comma separated tags",noResults:"Nothing found.",export:"Export",exports:"Export prompt",test:"Test",versions:"Versions",focus:"Focus mode",importPaste:"Import pasted prompt",importApply:"Split into blocks",imported2:"Prompt imported and split.",score:"Score",sensitiveWarn:"Possible sensitive data detected:",lintEmpty:"Fill objective, task and output format.",lintVague:"Vague term detected. Be specific.",lintNoFormat:"Output format is missing.",lintNoDone:"Done criteria is missing in the task.",byokTitle:"Test with your provider",byokWarn:"The key stays only in this browser. Some providers block browser calls (CORS).",byokSend:"Send",byokClear:"Clear key",byokUse:"Use response as variable",byokPersist:"Remember key on this device",byokErr:"Call failed. Check key, model and CORS.",expTxt:"Download .txt",expJsonState:"Download state .json",expXml:"Download .xml (tags)",expYaml:"Download .yaml",expCode:"Copy code block",expJsonMsg:"Copy messages JSON",expCurl:"Copy curl",expPy:"Copy Python",expJs:"Copy JavaScript",expSchema:"Generate JSON schema",restore:"Restore",diffTitle:"Difference to current version",noVersions:"No saved versions yet. Save the prompt to create the first.",chooseFolder:"Choose folder",folderAdded:"Folder structure attached.",provider:"Provider",chars:"characters",words:"words"
+    },
+    es:{
+      skip:"Saltar al constructor",navMain:"Navegación principal",themes:"Temas",library:"Biblioteca",templates:"Plantillas",save:"Guardar",share:"Compartir",undo:"Deshacer",redo:"Rehacer",close:"Cerrar",export:"Exportar",exports:"Exportar prompt",test:"Testar",versions:"Versiones",focus:"Modo foco",
+      h1:"Constructor de prompts estructurados",sub:"Crea un prompt completo por bloques según el tipo de entrega, con vista previa en Markdown y recursos locales.",
+      secBase:"Estructura base",secTypeStruct:"Estructura de entrega",secQuality:"Capa de calidad",secPre:"Pre-prompt",secObj:"Objetivo y tarea",secRole:"Papel y funciones",secModels:"Modelos y proveedores",secTeam:"Equipo de subagentes",secTask:"Instrucciones de la tarea",secLinks:"Enlaces y referencias",secImages:"Imágenes, carpetas y documentos",secSkills:"Habilidades",vars:"Variables",secOut:"Restricciones y formato",
+      prevAria:"Vista previa",rendered:"Renderizado",raw:"Fuente",copy:"Copiar",download:"Descargar .md",prevEmpty:"La vista previa aparece aquí.",footer:"Todo corre en tu navegador. Nada se envía.",tok:"tokens",savedAt:"Guardado a las",searchPh:"Buscar por nombre, título o etiqueta"
+    },
+    fr:{
+      skip:"Aller au constructeur",navMain:"Navigation principale",themes:"Thèmes",library:"Bibliothèque",templates:"Modèles",save:"Enregistrer",share:"Partager",undo:"Annuler",redo:"Rétablir",close:"Fermer",export:"Exporter",exports:"Exporter le prompt",test:"Tester",versions:"Versions",focus:"Mode focus",
+      h1:"Constructeur de prompts structurés",sub:"Créez un prompt complet par blocs selon le type de livraison, avec aperçu Markdown et ressources locales.",
+      secBase:"Structure de base",secTypeStruct:"Structure de livraison",secQuality:"Couche qualité",secPre:"Pré-prompt",secObj:"Objectif et tâche",secRole:"Rôle et fonctions",secModels:"Modèles et fournisseurs",secTeam:"Équipe de sous-agents",secTask:"Instructions de tâche",secLinks:"Liens et références",secImages:"Images, dossiers et documents",secSkills:"Compétences",vars:"Variables",secOut:"Contraintes et format",
+      prevAria:"Aperçu",rendered:"Rendu",raw:"Source",copy:"Copier",download:"Télécharger .md",prevEmpty:"L aperçu apparaît ici.",footer:"Tout fonctionne dans votre navigateur. Rien n est envoyé.",tok:"tokens",savedAt:"Enregistré à",searchPh:"Rechercher par nom, titre ou tag"
+    },
+    de:{
+      skip:"Zum Builder springen",navMain:"Hauptnavigation",themes:"Designs",library:"Bibliothek",templates:"Vorlagen",save:"Speichern",share:"Teilen",undo:"Rückgängig",redo:"Wiederholen",close:"Schließen",export:"Exportieren",exports:"Prompt exportieren",test:"Testen",versions:"Versionen",focus:"Fokusmodus",
+      h1:"Builder für strukturierte Prompts",sub:"Erstelle einen vollständigen Prompt aus Blöcken nach Liefertyp, mit Markdown-Vorschau und lokalen Ressourcen.",
+      secBase:"Grundstruktur",secTypeStruct:"Lieferstruktur",secQuality:"Qualitätsebene",secPre:"Pre-Prompt",secObj:"Ziel und Aufgabe",secRole:"Rolle und Funktionen",secModels:"Modelle und Anbieter",secTeam:"Subagenten-Team",secTask:"Aufgabenanweisungen",secLinks:"Links und Referenzen",secImages:"Bilder, Ordner und Dokumente",secSkills:"Skills",vars:"Variablen",secOut:"Einschränkungen und Format",
+      prevAria:"Vorschau",rendered:"Gerendert",raw:"Quelle",copy:"Kopieren",download:".md herunterladen",prevEmpty:"Die Vorschau erscheint hier.",footer:"Alles läuft in Ihrem Browser. Nichts wird gesendet.",tok:"Tokens",savedAt:"Gespeichert um",searchPh:"Nach Name, Titel oder Tag suchen"
+    }  };
 
   var THEMES={
     mono:{pt:"Monocromático",en:"Monochrome",bg:"#000000",bg2:"#0d0d0d",bg3:"#1a1a1a",fg:"#ffffff",muted:"#787878",accent:"#ffffff"},
@@ -816,11 +900,11 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   }
 
   function applyLang(){
-    document.documentElement.lang=state.lang==="en"?"en":"pt-BR";
+    document.documentElement.lang=state.lang==="pt"?"pt-BR":state.lang;
     document.querySelectorAll("[data-i18n]").forEach(function(n){n.textContent=t(n.getAttribute("data-i18n"));});
     document.querySelectorAll("[data-i18n-aria]").forEach(function(n){n.setAttribute("aria-label",t(n.getAttribute("data-i18n-aria")));});
     document.querySelectorAll("[data-i18n-ph]").forEach(function(n){n.setAttribute("placeholder",t(n.getAttribute("data-i18n-ph")));});
-    var lb=document.getElementById("langToggle"); lb.textContent=state.lang==="en"?"PT":"EN"; lb.setAttribute("aria-pressed",state.lang==="en"?"true":"false");
+    var lb=document.getElementById("langToggle"); lb.textContent=({pt:"EN",en:"ES",es:"FR",fr:"DE",de:"PT"})[state.lang]||"EN"; lb.setAttribute("aria-pressed","false");
     renderTechniqueSelect(); renderTaskTypeSelect(); renderTaskFields(); renderSkillList(); renderDraftList(); renderThemeGrid();
   }
 
@@ -895,7 +979,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   function anexoRow(a){
     var wrap=document.createElement("div"); wrap.className="anexo";
     var cab=document.createElement("div"); cab.className="cab"; var b=document.createElement("b"); b.textContent=a.name||t("attachCount");
-    var meta=document.createElement("span"); meta.className="meta"; meta.textContent=a.type?(a.type+" · "+Math.round((a.size||0)/1024)+" KB"):""; cab.appendChild(b); cab.appendChild(meta);
+    var meta=document.createElement("span"); meta.className="meta"; meta.textContent=(a.type?a.type+" · "+Math.round((a.size||0)/1024)+" KB":"")+(a.text!=null?" · "+Math.ceil(a.text.length/4)+" tok":""); cab.appendChild(b); cab.appendChild(meta);
     var pathC=document.createElement("div"); pathC.className="campo"; var labP=document.createElement("label"); labP.textContent=t("anexoPath");
     var inP=document.createElement("input"); inP.type="text"; inP.value=a.path||""; inP.setAttribute("aria-label",t("anexoPath")); inP.placeholder=t("pathPh");
     inP.addEventListener("input",function(){a.path=inP.value; render(); persist();}); pathC.appendChild(labP); pathC.appendChild(inP);
@@ -908,12 +992,64 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   }
   function renderAnexoList(){var box=document.getElementById("anexoList"); box.innerHTML=""; state.images.forEach(function(a){box.appendChild(anexoRow(a));});}
 
+    async function inflateRaw(bytes){
+    var ds=new DecompressionStream("deflate-raw");
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer());
+  }
+  async function readDocx(file){
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var view=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+    var pos=0;
+    while(pos+30<=buf.length){
+      if(view.getUint32(pos,true)!==0x04034b50)break;
+      var method=view.getUint16(pos+8,true);
+      var csize=view.getUint32(pos+18,true);
+      var nlen=view.getUint16(pos+26,true);
+      var elen=view.getUint16(pos+28,true);
+      var name=new TextDecoder().decode(buf.subarray(pos+30,pos+30+nlen));
+      var data=buf.subarray(pos+30+nlen+elen,pos+30+nlen+elen+csize);
+      if(name==="word/document.xml"){
+        var raw=method===8?await inflateRaw(data):data;
+        var xml=new TextDecoder().decode(raw);
+        xml=xml.replace(/<\/w:p>/g,"\n").replace(/<[^>]+>/g,"");
+        return xml.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"\"").replace(/&apos;/g,"'").trim();
+      }
+      pos+=30+nlen+elen+csize;
+    }
+    return "";
+  }
+  async function readPdf(file){
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var s="";
+    for(var i=0;i<buf.length;i++)s+=String.fromCharCode(buf[i]);
+    var out=[]; var re=/stream\r?\n/g, m;
+    while((m=re.exec(s))){
+      var start=m.index+m[0].length;
+      var end=s.indexOf("endstream",start);
+      if(end<0)break;
+      var seg=s.slice(start,end).replace(/\r?\n$/,"");
+      try{
+        var raw=new TextEncoder().encode(seg);
+        var ds=new DecompressionStream("inflate");
+        var dec=await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+        var txt=new TextDecoder().decode(dec);
+        var tre=/\((?:\\.|[^\\()])*\)/g, tm;
+        while((tm=tre.exec(txt))){out.push(tm[0].slice(1,-1).replace(/\\([()\\])/g,"$1"));}
+      }catch(e){}
+      re.lastIndex=end+9;
+    }
+    return out.join(" ").replace(/\s+/g," ").trim().slice(0,20000);
+  }
   function addFiles(files){
     Array.prototype.forEach.call(files,function(f){
       var isText=/^text\//.test(f.type)||/\.(txt|md|json|csv|log|ya?ml|py|js|ts|tsx|jsx|html|css|java|go|rs|sql|sh|ps1)$/i.test(f.name);
       var isImg=/^image\//.test(f.type);
+      var isDocx=/\.docx$/i.test(f.name);
+      var isPdf=/\.pdf$/i.test(f.name);
       var rec={id:uid(),name:f.name,type:f.type,size:f.size,path:"",text:null,base64:null,includeText:false,includeBase64:false};
       if(isText){f.text().then(function(tx){rec.text=tx; renderAnexoList(); render(); persist();}).catch(function(){});}
+      if(isDocx&&f.size<10*1024*1024){readDocx(f).then(function(tx){if(tx){rec.text=tx; renderAnexoList(); render(); persist();}}).catch(function(){});}
+      if(isPdf&&f.size<10*1024*1024){readPdf(f).then(function(tx){if(tx){rec.text=tx; renderAnexoList(); render(); persist();}}).catch(function(){});}
       if(isImg&&f.size<2*1024*1024){var rd=new FileReader(); rd.onload=function(){rec.base64=rd.result; renderAnexoList(); render(); persist();}; rd.readAsDataURL(f);}
       state.images.push(rec);
     });
@@ -1026,18 +1162,27 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     else if(viewMode==="rendered"){ box.className="prev-box rendered"; var html=mdToHtml(md); if(window.DOMPurify){html=window.DOMPurify.sanitize(html,{USE_PROFILES:{html:true}});} box.innerHTML=html; }
     else { box.className="prev-box raw"; box.textContent=md; }
     var tok=Math.round(md.length/4);
-    document.getElementById("contador").textContent=tok+" "+t("tok");
+    document.getElementById("contador").textContent=tok+" "+t("tok")+" · "+md.length+" "+t("chars")+" · "+(md.trim()?md.trim().split(/\s+/).length:0)+" "+t("words");
     document.getElementById("viewRendered").setAttribute("aria-pressed",viewMode==="rendered"?"true":"false");
     document.getElementById("viewRaw").setAttribute("aria-pressed",viewMode==="raw"?"true":"false");
     renderVarList();
     updateHistButtons();
+    renderLint();
   }
 
   function toast(msg){var box=document.getElementById("toasts"); var el=document.createElement("div"); el.className="toast"; el.textContent=msg; box.appendChild(el); requestAnimationFrame(function(){el.classList.add("show");}); setTimeout(function(){el.classList.remove("show"); setTimeout(function(){el.remove();},220);},1800);}
 
   function currentDraftName(){var d=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(d)return d.name; return t("draftNew")+" "+(drafts.length+1);}
-  function saveDraft(){var now=new Date().toISOString(); var name=currentDraftName(); if(activeDraftId){var d=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(d){d.state=JSON.parse(JSON.stringify(state)); d.updated=now;}} else {activeDraftId=uid(); drafts.push({id:activeDraftId,name:name,updated:now,state:JSON.parse(JSON.stringify(state))});} persist(); renderDraftList(); toast(t("saved"));}
-  function clearAll(){if(!confirm(t("confirmClear")))return; state=defaultState(); activeDraftId=null; drafts=[]; persist(); hydrateForm(); renderAll(); toast(t("cleared"));}
+  function saveDraft(){
+    var now=new Date().toISOString(); var name=currentDraftName(); var dr=null;
+    if(activeDraftId){dr=drafts.filter(function(x){return x.id===activeDraftId;})[0]; if(dr){dr.state=JSON.parse(JSON.stringify(state)); dr.updated=now; if(state.title&&state.title.trim())dr.name=state.title.trim();}}
+    if(!dr){activeDraftId=uid(); dr={id:activeDraftId,name:name,updated:now,state:JSON.parse(JSON.stringify(state)),tags:[],favorite:false,versions:[]}; drafts.push(dr);}
+    if(!dr.versions)dr.versions=[];
+    var mdNow=buildMarkdown(); var lastVer=dr.versions[dr.versions.length-1];
+    if(!lastVer||lastVer.md!==mdNow){dr.versions.push({at:now,md:mdNow,state:JSON.parse(JSON.stringify(state))}); if(dr.versions.length>10)dr.versions.shift();}
+    persist(); renderDraftList(); toast(t("saved"));
+  }
+  function clearAll(){if(!confirm(t("confirmClear")))return; if(hist){try{hist.push(JSON.parse(JSON.stringify(state)));}catch(e){}} state=defaultState(); activeDraftId=null; drafts=[]; persist(); hydrateForm(); renderAll(); toast(t("cleared"));}
 
   function hydrateForm(){lastVarKey=null;document.querySelectorAll("[data-quality]").forEach(function(cb){cb.checked=!!(state.quality&&state.quality[cb.getAttribute("data-quality")]);}); document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); if(state[k]!=null)el.value=state[k];}); renderAgentList(); renderLinkList(); renderAnexoList(); renderSkillList(); renderTaskFields();}
   function renderAll(){applyTheme(); applyLang(); renderAgentList(); renderLinkList(); renderAnexoList(); render();}
@@ -1055,6 +1200,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
   async function shareLink(){
     if(!window.PBFeatures||!PBFeatures.encodeState){toast(t("shareFail")); return;}
     try{
+      if(!guardSensitive(buildMarkdown()))return;
       var code=await PBFeatures.encodeState(state);
       var url=location.origin+location.pathname+"#p="+code;
       if(url.length>8000)toast(t("shareLong"));
@@ -1070,9 +1216,9 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       hydrateForm(); renderAll(); initHistory();
       toast(t("sharedLoaded"));
     }catch(e){}
-  }  function copyPrompt(){var md=buildMarkdown(); if(!md){toast(t("prevEmpty")); return;} if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast(t("copied"));},function(){fallbackCopy(md);});} else fallbackCopy(md);}
+  }  function copyPrompt(){var md=buildMarkdown(); if(!guardSensitive(md))return; if(!md){toast(t("prevEmpty")); return;} if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(function(){toast(t("copied"));},function(){fallbackCopy(md);});} else fallbackCopy(md);}
   function fallbackCopy(md){var ta=document.createElement("textarea"); ta.value=md; ta.style.position="fixed"; ta.style.left="-9999px"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); toast(t("copied"));}catch(e){} ta.remove();}
-  function download(){var md=buildMarkdown(); if(!md){toast(t("prevEmpty")); return;} var blob=new Blob([md],{type:"text/markdown;charset=utf-8"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download=(state.title?state.title.replace(/[^a-z0-9]+/gi,"-").toLowerCase():"prompt")+".md"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400); toast(t("downloaded"));}
+  function download(){var md=buildMarkdown(); if(!guardSensitive(md))return; if(!md){toast(t("prevEmpty")); return;} var blob=new Blob([md],{type:"text/markdown;charset=utf-8"}); var url=URL.createObjectURL(blob); var a=document.createElement("a"); a.href=url; a.download=(state.title?state.title.replace(/[^a-z0-9]+/gi,"-").toLowerCase():"prompt")+".md"; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400); toast(t("downloaded"));}
 
     function renderDraftList(){
     var box=document.getElementById("draftList"); box.innerHTML="";
@@ -1110,11 +1256,12 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       tgBtn.addEventListener("click",function(){var v=prompt(t("tagsPrompt"),(d.tags||[]).join(", ")); if(v!==null){d.tags=v.split(",").map(function(x){return x.trim();}).filter(Boolean); persist(); renderDraftList();}});
       var open=document.createElement("button"); open.type="button"; open.textContent=t("load");
       open.addEventListener("click",function(){activeDraftId=d.id; d.lastOpened=new Date().toISOString(); state=migrateState(d.state); persist(); hydrateForm(); renderAll(); closeModals();});
+      var ver=document.createElement("button"); ver.type="button"; ver.textContent=t("versions"); ver.addEventListener("click",function(){openVersions(d);});
       var dup=document.createElement("button"); dup.type="button"; dup.textContent=t("dup");
       dup.addEventListener("click",function(){var nd=JSON.parse(JSON.stringify(d)); nd.id=uid(); nd.name=d.name+" (cópia)"; nd.updated=new Date().toISOString(); nd.lastOpened=nd.updated; drafts.push(normalizeDraft(nd)); persist(); renderDraftList();});
       var del=document.createElement("button"); del.type="button"; del.textContent=t("del");
       del.addEventListener("click",function(){drafts=drafts.filter(function(x){return x.id!==d.id;}); if(activeDraftId===d.id){activeDraftId=null;} persist(); renderDraftList();});
-      ac.appendChild(fav); ac.appendChild(tgBtn); ac.appendChild(open); ac.appendChild(dup); ac.appendChild(del);
+      ac.appendChild(fav); ac.appendChild(tgBtn); ac.appendChild(ver); ac.appendChild(open); ac.appendChild(dup); ac.appendChild(del);
       row.appendChild(info); row.appendChild(ac); box.appendChild(row);
     });
   }
@@ -1157,7 +1304,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); el.addEventListener("input",function(){state[k]=el.value; render(); persist();}); el.addEventListener("change",function(){state[k]=el.value; render(); persist();});});
     document.getElementById("technique").addEventListener("change",function(e){state.technique=e.target.value; render(); persist();});
     document.getElementById("taskType").addEventListener("change",function(e){state.taskType=e.target.value; var tt=TASK_TYPES[state.taskType]; if(tt&&tt.technique)state.technique=tt.technique; renderTechniqueSelect(); renderTaskFields(); render(); persist();});
-    document.getElementById("langToggle").addEventListener("click",function(){state.lang=state.lang==="en"?"pt":"en"; applyLang(); render(); persist();});
+    document.getElementById("langToggle").addEventListener("click",function(){state.lang=({pt:"en",en:"es",es:"fr",fr:"de",de:"pt"})[state.lang]||"pt"; applyLang(); render(); persist();});
     document.getElementById("btnSave").addEventListener("click",saveDraft);
     document.getElementById("btnThemes").addEventListener("click",function(){renderThemeGrid(); openModal("themeModal");});
     document.getElementById("btnLibrary").addEventListener("click",function(){renderDraftList(); openModal("libModal");});
@@ -1188,6 +1335,45 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
     document.getElementById("btnImportJson").addEventListener("click",function(){document.getElementById("importFile").click();});
     document.getElementById("importFile").addEventListener("change",function(){if(this.files[0])importJson(this.files[0]); this.value="";});
         document.getElementById("btnShare").addEventListener("click",shareLink);
+    document.getElementById("btnExport").addEventListener("click",function(){openModal("expModal");});
+    document.getElementById("btnTest").addEventListener("click",openTestModal);
+    [["expTxt","txt"],["expJsonState","json"],["expXml","xml"],["expYaml","yaml"],["expCode","code"],["expJsonMsg","jsonmsg"],["expCurl","curl"],["expPy","py"],["expJs","js"],["expSchema","schema"]].forEach(function(p){
+      document.getElementById(p[0]).addEventListener("click",function(){exportAction(p[1]);});
+    });
+    document.getElementById("btnByokSend").addEventListener("click",byokSend);
+    document.getElementById("btnByokClear").addEventListener("click",function(){
+      try{localStorage.removeItem("pbuilder.byok");}catch(e){}
+      document.getElementById("byokKey").value="";
+      toast(t("cleared"));
+    });
+    document.getElementById("btnByokUse").addEventListener("click",function(){
+      if(!lastByokResponse)return;
+      if(!state.varValues)state.varValues={};
+      state.varValues.saida_anterior=lastByokResponse;
+      lastVarKey=null; renderVarList(); render(); persist(); toast(t("copied"));
+    });
+    document.getElementById("btnImportText").addEventListener("click",function(){parseImport(document.getElementById("importText").value);});
+    document.getElementById("btnFloatCopy").addEventListener("click",copyPrompt);
+    var uiFont=parseInt(localStorage.getItem("pbuilder.font")||"16",10)||16;
+    function applyFont(){document.documentElement.style.fontSize=uiFont+"px";}
+    applyFont();
+    document.getElementById("btnFontUp").addEventListener("click",function(){uiFont=Math.min(18,uiFont+1); applyFont(); try{localStorage.setItem("pbuilder.font",String(uiFont));}catch(e){}});
+    document.getElementById("btnFontDown").addEventListener("click",function(){uiFont=Math.max(14,uiFont-1); applyFont(); try{localStorage.setItem("pbuilder.font",String(uiFont));}catch(e){}});
+    document.getElementById("btnFocus").addEventListener("click",function(){
+      var on=document.body.classList.toggle("focus-mode");
+      this.setAttribute("aria-pressed",on?"true":"false");
+    });
+    var folderInput=document.getElementById("folderInput");
+    document.getElementById("pickFolder").addEventListener("click",function(){folderInput.click();});
+    folderInput.addEventListener("change",function(){
+      var fs=folderInput.files; if(!fs||!fs.length)return;
+      var root=(fs[0].webkitRelativePath||"").split("/")[0]||"pasta";
+      var lines=[];
+      for(var i=0;i<fs.length&&i<300;i++)lines.push(fs[i].webkitRelativePath||fs[i].name);
+      state.images.push({id:uid(),name:root,type:"pasta",size:0,path:root,text:lines.join("\n"),base64:null,includeText:true,includeBase64:false});
+      folderInput.value="";
+      renderAnexoList(); render(); persist(); toast(t("folderAdded"));
+    });
     document.getElementById("btnUndo").addEventListener("click",doUndo);
     document.getElementById("btnRedo").addEventListener("click",doRedo);
     document.addEventListener("pb-update",function(){toast(t("newVersion"));});
@@ -1214,6 +1400,259 @@ textarea:focus,input:focus,select:focus{border-color:var(--line-strong)}
       else if(mod&&(e.key.toLowerCase()==="y"||(e.key.toLowerCase()==="z"&&e.shiftKey))){e.preventDefault(); doRedo();}
     });  }
 
+    function detectSensitive(text){
+    if(!text)return [];
+    var pats=[
+      [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/,"email"],
+      [/sk-[A-Za-z0-9_-]{16,}/,"api key"],
+      [/ghp_[A-Za-z0-9]{20,}/,"api key"],
+      [/AKIA[0-9A-Z]{16}/,"api key"],
+      [/\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/,"CPF"],
+      [/\+?55\s?(?:\(?\d{2}\)?\s?)?9?\d{4}-\d{4}/,"telefone"]
+    ];
+    var out=[];
+    pats.forEach(function(p){ if(p[0].test(text)&&out.indexOf(p[1])<0)out.push(p[1]); });
+    return out;
+  }
+  function guardSensitive(text){
+    var h=detectSensitive(text);
+    if(h.length&&!confirm(t("sensitiveWarn")+" "+h.join(", ")+"."))return false;
+    return true;
+  }
+  function downloadText(name,content,mime){
+    var blob=new Blob([content],{type:mime+";charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+    setTimeout(function(){URL.revokeObjectURL(url); a.remove();},400);
+  }
+  function slugBase(){return state.title&&state.title.trim()?state.title.trim().replace(/[^a-z0-9]+/gi,"-").toLowerCase():"prompt";}
+  function xmlEsc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function buildXml(){
+    var out=["<?xml version=\"1.0\" encoding=\"UTF-8\"?>","<prompt>"];
+    if(state.title&&state.title.trim())out.push("  <title>"+xmlEsc(state.title.trim())+"</title>");
+    FIELD_ORDER.forEach(function(k){var b=fieldBlock(k); if(b)out.push("  <"+k+">"+xmlEsc(b)+"</"+k+">");});
+    out.push("</prompt>");
+    return out.join("\n");
+  }
+  function buildYaml(){
+    var out=[];
+    if(state.title&&state.title.trim())out.push("title: "+JSON.stringify(state.title.trim()));
+    FIELD_ORDER.forEach(function(k){var b=fieldBlock(k); if(!b)return; out.push(k+": |"); b.split("\n").forEach(function(ln){out.push("  "+ln);});});
+    return out.join("\n");
+  }
+  function buildMessages(){
+    var sys=[state.prePrompt,state.role].filter(function(x){return x&&x.trim();}).join("\n\n");
+    return JSON.stringify({system:sys,user:buildMarkdown()},null,2);
+  }
+  function apiModel(){
+    var first=((state.models||"").split("\n")[0]||"").trim();
+    return first&&first.indexOf(" ")<0?first:"gpt-4o-mini";
+  }
+  function apiSnippet(kind){
+    var model=apiModel(); var prompt=JSON.stringify(buildMarkdown());
+    if(kind==="curl")return "curl https://api.openai.com/v1/chat/completions \\\n  -H \"Content-Type: application/json\" \\\n  -H \"Authorization: Bearer SUA_CHAVE\" \\\n  -d '{\"model\":\""+model+"\",\"messages\":[{\"role\":\"user\",\"content\":"+prompt+"}]}'";
+    if(kind==="py")return "import json, urllib.request\n\nreq = urllib.request.Request(\n    \"https://api.openai.com/v1/chat/completions\",\n    data=json.dumps({\"model\": \""+model+"\", \"messages\": [{\"role\": \"user\", \"content\": "+prompt+"}]}).encode(),\n    headers={\"Authorization\": \"Bearer SUA_CHAVE\", \"Content-Type\": \"application/json\"},\n)\nprint(urllib.request.urlopen(req).read().decode())";
+    return "const res = await fetch(\"https://api.openai.com/v1/chat/completions\", {\n  method: \"POST\",\n  headers: { \"Authorization\": \"Bearer SUA_CHAVE\", \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ model: \""+model+"\", messages: [{ role: \"user\", content: "+prompt+" }] }),\n});\nconst data = await res.json();\nconsole.log(data.choices[0].message.content);";
+  }
+  function exportAction(kind){
+    var md=buildMarkdown();
+    if(kind==="schema"){
+      var fields=prompt(t("tagsPrompt"),"nome, email, idade");
+      if(fields===null)return;
+      var props={}, req=[];
+      fields.split(",").map(function(x){return x.trim();}).filter(Boolean).forEach(function(f){props[f]={type:"string"}; req.push(f);});
+      downloadText(slugBase()+"-schema.json",JSON.stringify({type:"object",properties:props,required:req},null,2),"application/json");
+      return;
+    }
+    if(!guardSensitive(md))return;
+    if(kind==="txt")downloadText(slugBase()+".txt",md,"text/plain");
+    else if(kind==="json")downloadText(slugBase()+"-estado.json",JSON.stringify(state,null,2),"application/json");
+    else if(kind==="xml")downloadText(slugBase()+".xml",buildXml(),"application/xml");
+    else if(kind==="yaml")downloadText(slugBase()+".yaml",buildYaml(),"text/yaml");
+    else if(kind==="code")copyText("```markdown\n"+md+"\n```",t("copied"));
+    else if(kind==="jsonmsg")copyText(buildMessages(),t("copied"));
+    else if(kind==="curl"||kind==="py"||kind==="js")copyText(apiSnippet(kind),t("copied"));
+    if(kind==="txt"||kind==="json"||kind==="xml"||kind==="yaml")toast(t("downloaded"));
+  }
+  var lastLintMd=null;
+  function renderLint(){
+    var box=document.getElementById("lintBox"); if(!box)return;
+    var md=buildMarkdown();
+    if(md===lastLintMd)return;
+    lastLintMd=md;
+    var score=0;
+    if(state.objective&&state.objective.trim())score+=20;
+    if(state.task&&state.task.trim())score+=20;
+    if(state.outputFormat&&state.outputFormat.trim())score+=15;
+    if(state.role&&state.role.trim())score+=10;
+    if(state.constraints&&state.constraints.trim())score+=10;
+    if(state.examples&&state.examples.trim())score+=10;
+    if(state.audience&&state.audience.trim())score+=5;
+    if(md.length>=400)score+=10;
+    var vague=["coisas","etc.","muito bom","algo bom","the best","stuff","very good"];
+    var low=md.toLowerCase();
+    vague.forEach(function(v){if(low.indexOf(v)>=0)score-=5;});
+    if(score<0)score=0; if(score>100)score=100;
+    var warns=[];
+    if(!state.objective||!state.task||!state.outputFormat)warns.push(t("lintEmpty"));
+    if(!state.outputFormat||!state.outputFormat.trim())warns.push(t("lintNoFormat"));
+    if(state.task&&!/pronto|done|entregar|verificar|validar/i.test(state.task))warns.push(t("lintNoDone"));
+    if(vague.some(function(v){return low.indexOf(v)>=0;}))warns.push(t("lintVague"));
+    box.innerHTML="<span>"+t("score")+": "+score+"/100</span><div class=\"scorebar\"><i style=\"width:"+score+"%\"></i></div>"+(warns.length?"<ul class=\"lintlist\">"+warns.map(function(w){return "<li>"+w+"</li>";}).join("")+"</ul>":"");
+  }
+  async function inflateRaw(bytes){
+    var ds=new DecompressionStream("deflate-raw");
+    return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ds)).arrayBuffer());
+  }
+  async function readDocx(file){
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var view=new DataView(buf.buffer,buf.byteOffset,buf.byteLength);
+    var pos=0;
+    while(pos+30<=buf.length){
+      if(view.getUint32(pos,true)!==0x04034b50)break;
+      var method=view.getUint16(pos+8,true);
+      var csize=view.getUint32(pos+18,true);
+      var nlen=view.getUint16(pos+26,true);
+      var elen=view.getUint16(pos+28,true);
+      var name=new TextDecoder().decode(buf.subarray(pos+30,pos+30+nlen));
+      var data=buf.subarray(pos+30+nlen+elen,pos+30+nlen+elen+csize);
+      if(name==="word/document.xml"){
+        var raw=method===8?await inflateRaw(data):data;
+        var xml=new TextDecoder().decode(raw);
+        xml=xml.replace(/<\/w:p>/g,"\n").replace(/<[^>]+>/g,"");
+        return xml.replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,"\"").replace(/&apos;/g,"'").trim();
+      }
+      pos+=30+nlen+elen+csize;
+    }
+    return "";
+  }
+  async function readPdf(file){
+    var buf=new Uint8Array(await file.arrayBuffer());
+    var s="";
+    for(var i=0;i<buf.length;i++)s+=String.fromCharCode(buf[i]);
+    var out=[]; var re=/stream\r?\n/g, m;
+    while((m=re.exec(s))){
+      var start=m.index+m[0].length;
+      var end=s.indexOf("endstream",start);
+      if(end<0)break;
+      var seg=s.slice(start,end).replace(/\r?\n$/,"");
+      try{
+        var raw=new TextEncoder().encode(seg);
+        var ds=new DecompressionStream("inflate");
+        var dec=await new Response(new Blob([raw]).stream().pipeThrough(ds)).arrayBuffer();
+        var txt=new TextDecoder().decode(dec);
+        var tre=/\((?:\\.|[^\\()])*\)/g, tm;
+        while((tm=tre.exec(txt))){out.push(tm[0].slice(1,-1).replace(/\\([()\\])/g,"$1"));}
+      }catch(e){}
+      re.lastIndex=end+9;
+    }
+    return out.join(" ").replace(/\s+/g," ").trim().slice(0,20000);
+  }
+  var lastByokResponse="";
+  function openTestModal(){
+    try{
+      var saved=JSON.parse(localStorage.getItem("pbuilder.byok")||"null");
+      if(saved){
+        document.getElementById("byokProvider").value=saved.provider||"openai";
+        document.getElementById("byokModel").value=saved.model||"";
+        document.getElementById("byokKey").value=saved.key||"";
+      }
+    }catch(e){}
+    openModal("testModal");
+  }
+  async function byokSend(){
+    var prov=document.getElementById("byokProvider").value;
+    var model=document.getElementById("byokModel").value.trim();
+    var key=document.getElementById("byokKey").value.trim();
+    var md=buildMarkdown();
+    if(!guardSensitive(md))return;
+    var out=document.getElementById("byokOut"), meta=document.getElementById("byokMeta");
+    out.textContent="..."; meta.textContent="";
+    var t0=performance.now();
+    try{
+      var url,opts,res,j,txt="";
+      if(prov==="ollama"){
+        url="http://localhost:11434/api/chat";
+        opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:model||"llama3.1",messages:[{role:"user",content:md}],stream:false})};
+        res=await fetch(url,opts); j=await res.json().catch(function(){return {};});
+        if(!res.ok)throw new Error("HTTP "+res.status);
+        txt=(j.message&&j.message.content)||"";
+      } else if(prov==="anthropic"){
+        url="https://api.anthropic.com/v1/messages";
+        opts={method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:model||"claude-sonnet-4",max_tokens:1024,messages:[{role:"user",content:md}]})};
+        res=await fetch(url,opts); j=await res.json().catch(function(){return {};});
+        if(!res.ok)throw new Error((j.error&&j.error.message)||("HTTP "+res.status));
+        txt=((j.content||[]).map(function(c){return c.text||"";}).join(""));
+      } else if(prov==="gemini"){
+        url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model||"gemini-2.0-flash")+":generateContent";
+        opts={method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:md}]}]})};
+        res=await fetch(url,opts); j=await res.json().catch(function(){return {};});
+        if(!res.ok)throw new Error((j.error&&j.error.message)||("HTTP "+res.status));
+        txt=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(function(p){return p.text||"";}).join("");
+      } else {
+        url=prov==="openrouter"?"https://openrouter.ai/api/v1/chat/completions":"https://api.openai.com/v1/chat/completions";
+        opts={method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},body:JSON.stringify({model:model||"gpt-4o-mini",messages:[{role:"user",content:md}]})};
+        res=await fetch(url,opts); j=await res.json().catch(function(){return {};});
+        if(!res.ok)throw new Error((j.error&&j.error.message)||("HTTP "+res.status));
+        txt=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||"";
+      }
+      lastByokResponse=txt;
+      out.textContent=txt||"(vazio)";
+      meta.textContent=Math.round(performance.now()-t0)+" ms";
+      if(document.getElementById("byokPersist").checked){
+        try{localStorage.setItem("pbuilder.byok",JSON.stringify({provider:prov,model:model,key:key}));}catch(e){}
+      }
+    }catch(e){
+      out.textContent=t("byokErr")+" "+e.message;
+    }
+  }
+  var currentVerDraft=null;
+  function openVersions(d){
+    currentVerDraft=d;
+    var box=document.getElementById("verList"); box.innerHTML="";
+    document.getElementById("verDiff").textContent="";
+    var vers=d.versions||[];
+    if(!vers.length){box.innerHTML="<span class=\"hint\">"+t("noVersions")+"</span>"; openModal("verModal"); return;}
+    vers.slice().reverse().forEach(function(v){
+      var row=document.createElement("div"); row.className="verrow";
+      var info=document.createElement("div"); info.className="info";
+      info.textContent=new Date(v.at).toLocaleString(state.lang==="en"?"en-US":"pt-BR")+" · "+(v.md?v.md.length:0)+" "+t("chars");
+      var rb=document.createElement("button"); rb.type="button"; rb.className="btn"; rb.textContent=t("restore");
+      rb.addEventListener("click",function(){activeDraftId=d.id; state=migrateState(v.state); persist(); hydrateForm(); renderAll(); closeModals(); toast(t("saved"));});
+      var db=document.createElement("button"); db.type="button"; db.className="btn"; db.textContent=t("diffTitle");
+      db.addEventListener("click",function(){
+        var cur=buildMarkdown().split("\n"), old=(v.md||"").split("\n");
+        var removed=old.filter(function(l){return cur.indexOf(l)<0;}).slice(0,25);
+        var added=cur.filter(function(l){return old.indexOf(l)<0;}).slice(0,25);
+        document.getElementById("verDiff").textContent=t("diffTitle")+": +"+added.length+" / -"+removed.length+"\n"+removed.map(function(l){return "- "+l;}).join("\n")+"\n"+added.map(function(l){return "+ "+l;}).join("\n");
+      });
+      row.appendChild(info); row.appendChild(rb); row.appendChild(db); box.appendChild(row);
+    });
+    openModal("verModal");
+  }
+  function parseImport(text){
+    if(!text||!text.trim())return;
+    function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^#+\s*/,"").replace(/:$/,"").trim();}
+    var map={};
+    Object.keys(FIELD_LABEL).forEach(function(k){map[norm(FIELD_LABEL[k].pt)]=k; map[norm(FIELD_LABEL[k].en)]=k;});
+    [["objetivo","objective"],["tarefa","task"],["papel","role"],["funcoes","functions"],["pre-prompt","prePrompt"],["modelos","models"],["restricoes","constraints"],["formato","outputFormat"],["exemplos","examples"],["publico","audience"]].forEach(function(p){map[p[0]]=p[1];});
+    var stringFields=["title","prePrompt","objective","task","role","functions","style","tone","audience","models","stack","framework","language","architecture","deliverables","constraints","outputFormat","examples"];
+    var cur=null, buf=[];
+    function flush(){if(cur&&stringFields.indexOf(cur)>=0)state[cur]=buf.join("\n").trim();}
+    text.split("\n").forEach(function(line){
+      var h=line.match(/^#{1,4}\s+(.*)$/);
+      if(h){
+        flush(); buf=[];
+        var key=map[norm(h[1])];
+        if(key){cur=key;}
+        else{cur=(h[1].length&&state.titlecreasing)?null:"title"; if(!map[norm(h[1])])cur="title";}
+      } else buf.push(line);
+    });
+    flush();
+    lastVarKey=null;
+    hydrateForm(); renderAll(); persist();
+    toast(t("imported2"));
+  }
   loadStore(); bind(); hydrateForm(); renderAll(); renderDraftList(); renderTplGrid(); initHistory(); loadShared();
 })();
 </script>
