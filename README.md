@@ -13,7 +13,10 @@ Site: https://kelvinoliveiracode.github.io/PBuilder/
 - Variáveis `{{nome}}` com painel de preenchimento
 - Desfazer/refazer, autosave com indicador e atalhos (Ctrl+S, Ctrl+Enter, Ctrl+Z/Y)
 - Biblioteca local com busca, tags, favoritos e ordenação; importar/exportar JSON
-- 6 temas escuros, PT/EN, PWA instalável e offline
+- 6 temas escuros, PT/EN/ES/FR/DE, PWA instalável e offline
+- Exportação em .txt, .json, .xml, .yaml e trechos de API (curl, Python, JavaScript)
+- Pontuação de qualidade, detector de dados sensíveis, teste BYOK opcional
+- Anexos com extração de DOCX/PDF e árvore de pastas, versões com diff e importação de texto colado
 
 ## Privacidade
 

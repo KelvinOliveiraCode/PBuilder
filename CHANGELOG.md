@@ -2,6 +2,20 @@
 
 Formato baseado em Keep a Changelog. Versionamento semântico.
 
+## [1.2.0] - 2026-12-06
+
+### Adicionado
+- Exportações .txt, .json, .xml, .yaml, bloco de código, JSON de mensagens, curl, Python, JavaScript e schema JSON
+- Pontuação e lint de qualidade do prompt com barra de completude
+- Detector de dados sensíveis antes de copiar, compartilhar ou exportar
+- Teste BYOK no navegador (OpenAI, Anthropic, Gemini, OpenRouter, Ollama local) com latência e uso da resposta como variável {{saida_anterior}}
+- Histórico de versões por prompt com restauração e diff simples
+- Importação de prompt colado com separação automática em blocos
+- Anexos reais: DOCX e PDF extraídos no navegador, árvore de pastas, estimativa de tokens por anexo
+- Modo foco, tamanho de fonte ajustável, botão flutuante de copiar no mobile, contagem de caracteres e palavras
+- Idiomas ES, FR e DE (núcleo da interface, com fallback)
+- Testes automatizados de js/pb-features.js e workflow de Lighthouse no CI
+
 ## [1.1.0] - 2026-12-06
 
 ### Adicionado
