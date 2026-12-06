@@ -165,6 +165,16 @@ body.focus-mode .layout{grid-template-columns:1fr}
 .lib-tools select{width:auto}
 .fav[aria-pressed="true"]{color:var(--fg)}
 .draft .tags{font-size:var(--fs-0);color:var(--muted)}
+.prev-box{overscroll-behavior:contain}
+@media (max-width:900px){
+  .nav-bar{top:auto;bottom:12px;left:12px;right:12px;transform:none;max-width:none;border-radius:18px;justify-content:center}
+  .nav-bar .marca{padding:8px 10px}
+  .nav-btn{padding:8px 10px;font-size:var(--fs-0)}
+  main{padding-top:28px;padding-bottom:150px}
+  .sheet{padding:var(--s-4)}
+  .floatcopy{bottom:118px}
+  .prev-box{max-height:calc(100dvh - 320px)}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -494,24 +504,7 @@ body.focus-mode .layout{grid-template-columns:1fr}
       prevAria:"Prompt preview",rendered:"Rendered",raw:"Source",copy:"Copy",download:"Download .md",prevEmpty:"The preview shows up here. Fill in the blocks on the left.",
       footer:"Everything runs in your browser. Nothing is sent. Drafts stay on this device.",tok:"tokens",copied:"Prompt copied.",downloaded:"File downloaded.",saved:"Draft saved.",cleared:"All cleared.",confirmClear:"Clear everything?",draftNew:"New draft",noDrafts:"No saved prompts yet.",load:"Open",dup:"Duplicate",del:"Delete",exportJson:"Export JSON",importJson:"Import JSON",clearAll:"Clear all",exported:"JSON exported.",imported:"JSON imported.",applyTpl:"Use template",themeApplied:"Theme applied.",share:"Share",undo:"Undo",redo:"Redo",savedAt:"Saved at",vars:"Variables",varsHint:"Use {{name}} in fields. Fill them here before copying or exporting.",noVars:"No variables detected.",shareLong:"Long link. Some apps may truncate it.",shareCopied:"Link copied.",shareFail:"Could not create the link.",sharedLoaded:"Shared prompt loaded.",newVersion:"New version available. Reload the page.",searchPh:"Search by name, title or tag",sortRecent:"Recent",sortName:"Name",sortUsed:"Recently used",fav:"Favorite",tags:"Tags",tagsPrompt:"Comma separated tags",noResults:"Nothing found.",export:"Export",exports:"Export prompt",test:"Test",versions:"Versions",focus:"Focus mode",importPaste:"Import pasted prompt",importApply:"Split into blocks",imported2:"Prompt imported and split.",score:"Score",sensitiveWarn:"Possible sensitive data detected:",lintEmpty:"Fill objective, task and output format.",lintVague:"Vague term detected. Be specific.",lintNoFormat:"Output format is missing.",lintNoDone:"Done criteria is missing in the task.",byokTitle:"Test with your provider",byokWarn:"The key stays only in this browser. Some providers block browser calls (CORS).",byokSend:"Send",byokClear:"Clear key",byokUse:"Use response as variable",byokPersist:"Remember key on this device",byokErr:"Call failed. Check key, model and CORS.",expTxt:"Download .txt",expJsonState:"Download state .json",expXml:"Download .xml (tags)",expYaml:"Download .yaml",expCode:"Copy code block",expJsonMsg:"Copy messages JSON",expCurl:"Copy curl",expPy:"Copy Python",expJs:"Copy JavaScript",expSchema:"Generate JSON schema",restore:"Restore",diffTitle:"Difference to current version",noVersions:"No saved versions yet. Save the prompt to create the first.",chooseFolder:"Choose folder",folderAdded:"Folder structure attached.",provider:"Provider",chars:"characters",words:"words"
     },
-    es:{
-      skip:"Saltar al constructor",navMain:"Navegación principal",themes:"Temas",library:"Biblioteca",templates:"Plantillas",save:"Guardar",share:"Compartir",undo:"Deshacer",redo:"Rehacer",close:"Cerrar",export:"Exportar",exports:"Exportar prompt",test:"Testar",versions:"Versiones",focus:"Modo foco",
-      h1:"Constructor de prompts estructurados",sub:"Crea un prompt completo por bloques según el tipo de entrega, con vista previa en Markdown y recursos locales.",
-      secBase:"Estructura base",secTypeStruct:"Estructura de entrega",secQuality:"Capa de calidad",secPre:"Pre-prompt",secObj:"Objetivo y tarea",secRole:"Papel y funciones",secModels:"Modelos y proveedores",secTeam:"Equipo de subagentes",secTask:"Instrucciones de la tarea",secLinks:"Enlaces y referencias",secImages:"Imágenes, carpetas y documentos",secSkills:"Habilidades",vars:"Variables",secOut:"Restricciones y formato",
-      prevAria:"Vista previa",rendered:"Renderizado",raw:"Fuente",copy:"Copiar",download:"Descargar .md",prevEmpty:"La vista previa aparece aquí.",footer:"Todo corre en tu navegador. Nada se envía.",tok:"tokens",savedAt:"Guardado a las",searchPh:"Buscar por nombre, título o etiqueta"
-    },
-    fr:{
-      skip:"Aller au constructeur",navMain:"Navigation principale",themes:"Thèmes",library:"Bibliothèque",templates:"Modèles",save:"Enregistrer",share:"Partager",undo:"Annuler",redo:"Rétablir",close:"Fermer",export:"Exporter",exports:"Exporter le prompt",test:"Tester",versions:"Versions",focus:"Mode focus",
-      h1:"Constructeur de prompts structurés",sub:"Créez un prompt complet par blocs selon le type de livraison, avec aperçu Markdown et ressources locales.",
-      secBase:"Structure de base",secTypeStruct:"Structure de livraison",secQuality:"Couche qualité",secPre:"Pré-prompt",secObj:"Objectif et tâche",secRole:"Rôle et fonctions",secModels:"Modèles et fournisseurs",secTeam:"Équipe de sous-agents",secTask:"Instructions de tâche",secLinks:"Liens et références",secImages:"Images, dossiers et documents",secSkills:"Compétences",vars:"Variables",secOut:"Contraintes et format",
-      prevAria:"Aperçu",rendered:"Rendu",raw:"Source",copy:"Copier",download:"Télécharger .md",prevEmpty:"L aperçu apparaît ici.",footer:"Tout fonctionne dans votre navigateur. Rien n est envoyé.",tok:"tokens",savedAt:"Enregistré à",searchPh:"Rechercher par nom, titre ou tag"
-    },
-    de:{
-      skip:"Zum Builder springen",navMain:"Hauptnavigation",themes:"Designs",library:"Bibliothek",templates:"Vorlagen",save:"Speichern",share:"Teilen",undo:"Rückgängig",redo:"Wiederholen",close:"Schließen",export:"Exportieren",exports:"Prompt exportieren",test:"Testen",versions:"Versionen",focus:"Fokusmodus",
-      h1:"Builder für strukturierte Prompts",sub:"Erstelle einen vollständigen Prompt aus Blöcken nach Liefertyp, mit Markdown-Vorschau und lokalen Ressourcen.",
-      secBase:"Grundstruktur",secTypeStruct:"Lieferstruktur",secQuality:"Qualitätsebene",secPre:"Pre-Prompt",secObj:"Ziel und Aufgabe",secRole:"Rolle und Funktionen",secModels:"Modelle und Anbieter",secTeam:"Subagenten-Team",secTask:"Aufgabenanweisungen",secLinks:"Links und Referenzen",secImages:"Bilder, Ordner und Dokumente",secSkills:"Skills",vars:"Variablen",secOut:"Einschränkungen und Format",
-      prevAria:"Vorschau",rendered:"Gerendert",raw:"Quelle",copy:"Kopieren",download:".md herunterladen",prevEmpty:"Die Vorschau erscheint hier.",footer:"Alles läuft in Ihrem Browser. Nichts wird gesendet.",tok:"Tokens",savedAt:"Gespeichert um",searchPh:"Nach Name, Titel oder Tag suchen"
-    }  };
+  };
 
   var THEMES={
     mono:{pt:"Monocromático",en:"Monochrome",bg:"#000000",bg2:"#0d0d0d",bg3:"#1a1a1a",fg:"#ffffff",muted:"#787878",accent:"#ffffff"},
@@ -626,7 +619,7 @@ body.focus-mode .layout{grid-template-columns:1fr}
       {key:"aspect",pt:"Proporção",en:"Aspect ratio",ph:"1:1, 16:9, 9:16."},
       {key:"negative",pt:"Negativo",en:"Negative prompt",ph:"O que evitar."},
       {key:"model",pt:"Modelo",en:"Model",ph:"Ferramenta e parâmetros."}]},
-    video:{pt:"Geração de vídeo por IA",en:"AI video generation",technique:"crispe",fields:[
+    video:{pt:"Vídeo gerado (IA)",en:"AI-generated video",technique:"crispe",fields:[
       {key:"subject",pt:"Sujeito e ação",en:"Subject and action",ph:"O que acontece."},
       {key:"motion",pt:"Movimento",en:"Motion",ph:"Câmera e sujeito."},
       {key:"camera",pt:"Câmera",en:"Camera",ph:"Dolly, pan, estático."},
@@ -635,7 +628,7 @@ body.focus-mode .layout{grid-template-columns:1fr}
       {key:"style",pt:"Estilo",en:"Style",ph:"Realista, animação."},
       {key:"audio",pt:"Áudio",en:"Audio",ph:"Som e trilha."},
       {key:"model",pt:"Modelo",en:"Model",ph:"Ferramenta."}]},
-    codevideo:{pt:"Vídeo em código",en:"Video in code",technique:"risen",fields:[
+    codevideo:{pt:"Vídeo em código (HyperFrames/Remotion)",en:"Video in code (HyperFrames/Remotion)",technique:"risen",fields:[
       {key:"engine",pt:"Engine",en:"Engine",ph:"HyperFrames, Remotion, GSAP, Lottie, Three.js."},
       {key:"scenes",pt:"Cenas",en:"Scenes",ph:"Lista de cenas."},
       {key:"timeline",pt:"Linha do tempo",en:"Timeline",ph:"Duração por cena."},
@@ -900,11 +893,11 @@ body.focus-mode .layout{grid-template-columns:1fr}
   }
 
   function applyLang(){
-    document.documentElement.lang=state.lang==="pt"?"pt-BR":state.lang;
+    document.documentElement.lang=state.lang==="en"?"en":"pt-BR";
     document.querySelectorAll("[data-i18n]").forEach(function(n){n.textContent=t(n.getAttribute("data-i18n"));});
     document.querySelectorAll("[data-i18n-aria]").forEach(function(n){n.setAttribute("aria-label",t(n.getAttribute("data-i18n-aria")));});
     document.querySelectorAll("[data-i18n-ph]").forEach(function(n){n.setAttribute("placeholder",t(n.getAttribute("data-i18n-ph")));});
-    var lb=document.getElementById("langToggle"); lb.textContent=({pt:"EN",en:"ES",es:"FR",fr:"DE",de:"PT"})[state.lang]||"EN"; lb.setAttribute("aria-pressed","false");
+    var lb=document.getElementById("langToggle"); lb.textContent=state.lang==="en"?"PT":"EN"; lb.setAttribute("aria-pressed",state.lang==="en"?"true":"false");
     renderTechniqueSelect(); renderTaskTypeSelect(); renderTaskFields(); renderSkillList(); renderDraftList(); renderThemeGrid();
   }
 
@@ -1304,7 +1297,7 @@ body.focus-mode .layout{grid-template-columns:1fr}
     document.querySelectorAll("[data-field]").forEach(function(el){var k=el.getAttribute("data-field"); el.addEventListener("input",function(){state[k]=el.value; render(); persist();}); el.addEventListener("change",function(){state[k]=el.value; render(); persist();});});
     document.getElementById("technique").addEventListener("change",function(e){state.technique=e.target.value; render(); persist();});
     document.getElementById("taskType").addEventListener("change",function(e){state.taskType=e.target.value; var tt=TASK_TYPES[state.taskType]; if(tt&&tt.technique)state.technique=tt.technique; renderTechniqueSelect(); renderTaskFields(); render(); persist();});
-    document.getElementById("langToggle").addEventListener("click",function(){state.lang=({pt:"en",en:"es",es:"fr",fr:"de",de:"pt"})[state.lang]||"pt"; applyLang(); render(); persist();});
+    document.getElementById("langToggle").addEventListener("click",function(){state.lang=state.lang==="en"?"pt":"en"; applyLang(); render(); persist();});
     document.getElementById("btnSave").addEventListener("click",saveDraft);
     document.getElementById("btnThemes").addEventListener("click",function(){renderThemeGrid(); openModal("themeModal");});
     document.getElementById("btnLibrary").addEventListener("click",function(){renderDraftList(); openModal("libModal");});
